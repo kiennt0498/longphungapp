@@ -1,0 +1,250 @@
+.ant-layout {
+  padding: 0 !important;
+
+  /* ===== HEADER ===== */
+  .header-custom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  background: #fff;
+}
+
+/* LEFT */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .header-left {
+    gap: 8px;
+  }
+}
+
+/* LOGO */
+.logo {
+  margin: 0;        /* ❌ bỏ auto */
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .logo img {
+    height: 28px;
+  }
+}
+
+/* MENU */
+.menu-left {
+  border-bottom: none !important;
+}
+
+/* RIGHT */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mobile-toolbar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+  /* ===== CONTENT ===== */
+  .ant-layout-content {
+    .content-panel {
+      box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+      min-height: 80vh;
+      border-radius: 3px;
+      padding: 1rem;
+      position: relative;
+
+      /* Editable cell styles */
+      .editable-cell {
+        position: relative;
+      }
+
+      .editable-cell-value-wrap {
+        height: 100%;
+        padding: 5px 12px;
+        cursor: pointer;
+      }
+
+      .editable-row:hover .editable-cell-value-wrap {
+        padding: 4px 11px;
+        border: 1px solid #d9d9d9;
+        border-radius: 2px;
+      }
+
+      /* Navbar */
+      .narBar {
+        .ant-checkbox-wrapper {
+          margin-left: 0;
+
+          .ant-checkbox-label {
+            padding-top: 4px;
+          }
+        }
+
+        button {
+          margin-left: auto;
+        }
+      }
+
+      .heardthongtin {
+        font-weight: bold;
+        margin-bottom: 1rem;
+      }
+
+      /* Icons */
+      .icontaikhoan {
+        position: absolute;
+        top: 10%;
+        left: 15%;
+        width: 60%;
+        height: 60%;
+
+        svg {
+          width: 100%;
+          height: 100%;
+        }
+      }
+
+      .iconlogin {
+        position: absolute;
+        top: 33%;
+        left: 67%;
+        transform: translate(-50%, -50%);
+        width: 60%;
+        height: 60%;
+
+        svg {
+          width: 50%;
+          height: 50%;
+        }
+      }
+
+      /* Login form */
+      .formLogin {
+        position: absolute;
+        top: 50%;
+        left: 45%;
+        transform: translate(-50%, -50%);
+        width: 45%;
+      }
+
+      /* Navbar buttons */
+      .narBarBtn {
+        position: relative;
+
+        #push {
+          position: absolute;
+          right: auto;
+          bottom: 30%;
+          width: 5rem;
+          padding-left: 3%;
+        }
+
+        #plus {
+          position: absolute;
+          right: 0;
+          bottom: 30%;
+          width: 5rem;
+        }
+      }
+
+      /* Card body */
+      .ant-card-body {
+        padding: 0;
+      }
+    }
+  }
+}
+
+/* ===== BUTTON ACTIVE STATES ===== */
+.btn-nhap-active {
+  background-color: rgb(220, 252, 231) !important;
+  border-color: rgb(220, 252, 231) !important;
+  color: rgb(21, 128, 61) !important;
+}
+
+.btn-xuat-active {
+  background-color: rgb(254, 226, 226) !important;
+  border-color: rgb(254, 226, 226) !important;
+  color: rgb(185, 28, 28) !important;
+}
+
+/* ===== RESPONSIVE ===== */
+
+/* Tablet */
+@media (max-width: 992px) {
+  .ant-layout-header {
+    padding: 0.5rem;
+
+    .ant-menu {
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .ant-layout-header {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+
+    .logo {
+      margin-bottom: 0.5rem;
+    }
+
+    .ant-menu {
+      justify-content: center;
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .userBar {
+      margin-top: 0.5rem;
+    }
+  }
+
+  .ant-layout-content {
+    .content-panel {
+      padding: 0.5rem;
+
+      .formLogin {
+        width: 90% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+      }
+
+      .icontaikhoan,
+      .iconlogin {
+        width: 40% !important;
+        height: auto !important;
+      }
+    }
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 576px) {
+  .ant-layout-header {
+    padding: 0.25rem;
+  }
+}

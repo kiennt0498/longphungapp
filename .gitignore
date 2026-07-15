@@ -1,0 +1,7 @@
+LongPhungBE/target/
+LongPhungFE/node_modules/
+LongPhungFE/.cache/
+docker-compose.yml
+nginx/
+
+*.jar
