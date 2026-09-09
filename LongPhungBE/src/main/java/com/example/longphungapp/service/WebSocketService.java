@@ -1,13 +1,18 @@
 package com.example.longphungapp.service;
 
+import com.example.longphungapp.dto.CongViecCTDto;
 import com.example.longphungapp.dto.SocketMessage;
+import com.example.longphungapp.fileEnum.TrangThai;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class WebSocketService {
+
 
     private final SimpMessagingTemplate messagingTemplate;
 
@@ -33,5 +38,9 @@ public class WebSocketService {
                 "/topic/jobs/all",
                 new SocketMessage("reload")
         );
+    }
+
+    public void reloadCongViecDaNhan(String id, List<CongViecCTDto> data){
+        messagingTemplate.convertAndSend("/topic/jobsNhan/" + id, data);
     }
 }

@@ -1,22 +1,33 @@
 import React, { useState } from 'react';
 import { Button, Form, Input, Modal } from 'antd';
+import AccService from '../../services/AccService';
 
-const DoiMatKhauModai = ({ show, close, change }) => {
+
+const DoiMatKhauModai = ({ show, close }) => {
   const [form] = Form.useForm(); 
   const [loading, setLoading] = useState(false);
+  const accService = new AccService();
+  const userName = localStorage.getItem("username");
 
   
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields(); 
       setLoading(true);
-      await change(values); 
-      setLoading(false);
-      form.resetFields(); 
-      close(); 
+      const acc = { sdt: userName, matKhau: values.matKhau, matKhauMoi: values.matKhauMoi };
+      const res = await accService.changePass(acc);
+
+      console.log(res);
+      
+      if(res.status === 200){
+        alert("Đổi mật khẩu thành công");
+        form.resetFields();
+        close();
+      } 
     } catch (error) {
-      console.error("Lỗi form:", error);
+      alert("Lỗi khi đổi mật khẩu");
     }
+     setLoading(false);
   };
 
   return (

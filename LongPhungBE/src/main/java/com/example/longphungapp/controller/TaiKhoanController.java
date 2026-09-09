@@ -38,8 +38,8 @@ public class TaiKhoanController {
     }
 
     @GetMapping("kpiTT")
-    public ResponseEntity kpiTT(@RequestParam String maNV, @RequestParam Integer thang){
-        return ResponseEntity.ok(nhanVienService.getKpiTT(maNV, thang));
+    public ResponseEntity kpiTT(@RequestParam String maNV, @RequestParam Integer thang, @RequestParam Integer nam){
+        return ResponseEntity.ok(nhanVienService.getKpiTT(maNV, thang,nam));
     }
 
     @GetMapping("listxuong")
@@ -47,4 +47,11 @@ public class TaiKhoanController {
 
     @GetMapping("listkhu")
     public ResponseEntity getListKhu(){ return ResponseEntity.ok(nhanVienService.getKhuAll());}
+
+    @PutMapping("changepass")
+    public ResponseEntity changePass(@RequestBody TaiKhoanDto dto){
+        service.changePass(dto);
+        return new ResponseEntity<>("cap nhat thanh cong",HttpStatus.OK);
+    }
+
 }

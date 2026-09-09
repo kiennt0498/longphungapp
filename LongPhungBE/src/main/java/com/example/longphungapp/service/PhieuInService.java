@@ -7,15 +7,15 @@ import com.example.longphungapp.dto.PhieuResq;
 import com.example.longphungapp.entity.*;
 import com.example.longphungapp.dto.PhieuInDto;
 import com.example.longphungapp.fileEnum.TrangThai;
-import com.example.longphungapp.repository.DonHangCTRepository;
-import com.example.longphungapp.repository.DonHangRepository;
-import com.example.longphungapp.repository.NhanVienRepository;
-import com.example.longphungapp.repository.PhieuInRepository;
+import com.example.longphungapp.repository.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,6 +33,12 @@ public class PhieuInService {
     private final DonHangCTRepository donHangCTRepository;
     private final SimpMessagingTemplate messagingTemplate;
     private final NhanVienRepository nhanVienRepository;
+    private final SanPhamRepository sanPhamRepository;
+    private final CongDoanRepository congDoanRepository;
+    private final CongDoanSkipsRepository congDoanSkipsRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public List<PhieuIn> findAll() {
         return phieuInRepository.findAll();
@@ -53,8 +59,25 @@ public class PhieuInService {
         phieuIn.setTrangThai(TrangThai.CHO_NHAN_DON);
         phieuIn.setDonHangCT(dhct);
         phieuIn.setQuyTrinh(quyTrinh);
+        NhanVien nguoiGui = null;
+        if (dto.getNguoiGui() != null) {
+            nguoiGui = nhanVienRepository.findById(dto.getNguoiGui().getId())
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy nhân viên"));
+        }
 
-        return phieuInRepository.save(phieuIn);
+        phieuIn.setNguoiGui(nguoiGui);
+
+        if(dto.getOnDefaule()){
+            var sp = sanPhamRepository.findById(dto.getSanPham().getId()).orElse(null);
+            if(sp != null){
+                sp.setQuyTrinh(quyTrinh);
+                sanPhamRepository.save(sp);
+            }
+        }
+
+        var newEntity = phieuInRepository.save(phieuIn);
+
+        return newEntity;
     }
 
     private DonHangCT updateDonHangCT(PhieuInDto dto, QuyTrinh quyTrinh) {
@@ -70,7 +93,29 @@ public class PhieuInService {
 
         fillDonHangCT(dhct,dto,quyTrinh);
 
-        return donHangCTRepository.save(dhct);
+
+        var entityCT = donHangCTRepository.save(dhct);
+
+        if (!CollectionUtils.isEmpty(dto.getCongDoanSkip())) {
+
+            List<CongDoanSkips> skips = dto.getCongDoanSkip().stream()
+                    .map(id -> {
+                        CongDoanSkips skip = new CongDoanSkips();
+
+                        CongDoan cd = new CongDoan();
+                        cd.setId(id);
+
+                        skip.setDonHangCT(entityCT);
+                        skip.setCongDoan(cd);
+
+                        return skip;
+                    })
+                    .toList();
+
+            congDoanSkipsRepository.saveAll(skips);
+        }
+
+        return entityCT;
     }
 
     private DonHangCT createDonHangCT(PhieuInDto dto, QuyTrinh quyTrinh) {
@@ -97,7 +142,28 @@ public class PhieuInService {
 
         fillDonHangCT(dhct, dto, quyTrinh);
 
-        return donHangCTRepository.save(dhct);
+        var entityCT = donHangCTRepository.save(dhct);
+
+        if (!CollectionUtils.isEmpty(dto.getCongDoanSkip())) {
+
+            List<CongDoanSkips> skips = dto.getCongDoanSkip().stream()
+                    .map(id -> {
+                        CongDoanSkips skip = new CongDoanSkips();
+
+                        CongDoan cd = new CongDoan();
+                        cd.setId(id);
+
+                        skip.setDonHangCT(entityCT);
+                        skip.setCongDoan(cd);
+
+                        return skip;
+                    })
+                    .toList();
+
+            congDoanSkipsRepository.saveAll(skips);
+        }
+
+        return entityCT;
     }
 
     @Transactional

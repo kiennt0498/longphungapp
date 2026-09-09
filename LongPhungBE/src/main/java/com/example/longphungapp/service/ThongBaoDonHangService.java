@@ -1,5 +1,6 @@
 package com.example.longphungapp.service;
 
+import com.example.longphungapp.dto.CongViecCTDto;
 import com.example.longphungapp.dto.NhanViecReq;
 import com.example.longphungapp.dto.SocketMessage;
 import com.example.longphungapp.entity.DonHangCT;
@@ -22,6 +23,7 @@ public class ThongBaoDonHangService {
 
     private final DonHangService donHangService;
     private final SimpMessagingTemplate messagingTemplate;
+    private final CongViecService congViecService;
     private final PhieuInService phieuInService;
 
     public void thongBaoDonDuyet(String nhanVienId) {
@@ -71,6 +73,8 @@ public class ThongBaoDonHangService {
         String destination = daThuMua ? "/topic/dondathumua" : "/topic/donthumua";
         messagingTemplate.convertAndSend(destination, danhSachDon);
     }
+
+
 
 
 }

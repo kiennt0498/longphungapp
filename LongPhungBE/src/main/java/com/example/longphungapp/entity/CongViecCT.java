@@ -66,6 +66,9 @@ public class CongViecCT {
     @Column(name = "cap_toc", nullable = false)
     private Boolean capToc;
 
+    @Column(name = "diem_uu_tien")
+    private Long diemUuTien;
+
     @PrePersist
     public void prePersist() {
        LocalDateTime now = LocalDateTime.now();

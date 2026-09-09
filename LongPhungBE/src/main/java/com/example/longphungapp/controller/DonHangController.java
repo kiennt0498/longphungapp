@@ -65,6 +65,14 @@ public class DonHangController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/updateDHCT")
+    public ResponseEntity<Void> updateDHCT( @RequestBody PhieuInDto dto) {
+
+        ctService.updateDHCT(dto);
+
+        return ResponseEntity.status(201).build();
+    }
+
     @PostMapping("/create")
     public ResponseEntity<?> createDon(@RequestBody TaoDonDTO dto) {
         log.info("Tạo đơn mới: {}", dto);

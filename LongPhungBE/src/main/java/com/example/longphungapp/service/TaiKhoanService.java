@@ -1,5 +1,6 @@
 package com.example.longphungapp.service;
 
+import com.example.longphungapp.Exception.BadReqException;
 import com.example.longphungapp.Interface.MapperInterface;
 import com.example.longphungapp.dto.TaiKhoanDto;
 import com.example.longphungapp.entity.TaiKhoan;
@@ -51,5 +52,15 @@ public class TaiKhoanService {
         BeanUtils.copyProperties(dto,found);
         dao.save(found);
         return dto;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void changePass(TaiKhoanDto dto){
+        var found = dao.findById(dto.getSdt()).orElseThrow(()-> new RuntimeException("khong tim thay"));
+        if(dto.getMatKhau().equals(found.getMatKhau())){
+            found.setMatKhau(dto.getMatKhauMoi());
+        }else{
+            throw new BadReqException("Sai mật khẩu củ");
+        }
     }
 }

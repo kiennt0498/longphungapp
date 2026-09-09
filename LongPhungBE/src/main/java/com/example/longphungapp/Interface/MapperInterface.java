@@ -72,6 +72,7 @@ public interface MapperInterface {
     ThongBao toEntity(ThongBaoDto dto);
     ThongBaoDto toDto(ThongBao entity);
 
+    @Mapping(target = "nguoiGui", ignore = true)
     @Mapping(target = "quyTrinh", ignore = true)
     PhieuIn toEntity(PhieuInDto dto);
     @Mapping(target = "quyTrinh", ignore = true)

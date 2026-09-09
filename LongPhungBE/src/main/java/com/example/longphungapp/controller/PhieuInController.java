@@ -5,6 +5,8 @@ import com.example.longphungapp.dto.PhieuResq;
 import com.example.longphungapp.fileEnum.TrangThai;
 import com.example.longphungapp.service.CongViecService;
 import com.example.longphungapp.service.PhieuInService;
+import com.example.longphungapp.service.WebSocketService;
+import com.example.longphungapp.service.automation.DispatchCoordinator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -22,11 +24,15 @@ public class PhieuInController {
     private final PhieuInService service;
     private final CongViecService congViecService;
     private final SimpMessagingTemplate messagingTemplate;
+    private final DispatchCoordinator coordinator;
+    private final WebSocketService webSocketService;
 
     @PostMapping("create")
     public ResponseEntity<?> createPhieu(@RequestBody PhieuInDto dto){
         var newPhieu = service.savePhieu(dto);
-        congViecService.createFistJobs(newPhieu.getDonHangCT().getId());
+        var jobId =  congViecService.createFistJobs(newPhieu.getDonHangCT().getId());
+        coordinator.dispatchForJob(jobId);
+
         return ResponseEntity.ok(newPhieu);
     }
 

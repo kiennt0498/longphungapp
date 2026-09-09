@@ -25,7 +25,7 @@ public class ParseFile {
             emp.setHoTen(row.getCell(1).getStringCellValue());
 
             String sdt = row.getCell(2).getStringCellValue();
-            TaiKhoanDto tk = new TaiKhoanDto(sdt, sdt);
+            TaiKhoanDto tk = new TaiKhoanDto(sdt, sdt,"");
             emp.setTaiKhoan(tk);
 
             // 👉 Tách ID từ chuỗi dạng "3 - Sản xuất"

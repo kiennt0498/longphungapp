@@ -39,10 +39,11 @@ function LichSuLamViec() {
 
     try {
       const month = start.month() + 1;
+      const year = start.year();
 
       const [res, resKpiTT] = await Promise.all([
         service.getListCV({ maNV, start, end }),
-        service.getKpiTT({ maNV, start: month }),
+        service.getKpiTT({ maNV, start: month, end: year }),
       ]);
 
       setData(res.data || []);

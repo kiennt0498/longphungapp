@@ -1,11 +1,17 @@
 package com.example.longphungapp.entity;
 
 
+import com.example.longphungapp.fileEnum.TrangThai;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -47,4 +53,32 @@ public class NhanVien {
     @JoinColumn(name = "tai_khoan_sdt")
     private TaiKhoan taiKhoan;
 
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "nhanVien", orphanRemoval = true)
+    private List<NhanVienCongDoan> nhanVienCongDoans = new ArrayList<>();
+
+    @JsonIgnore
+    @Column(name = "last_finish_time")
+    private LocalDateTime lastFinishTime;
+
+    @JsonIgnore
+    @Column(name = "last_assigned_time")
+    private LocalDateTime lastAssignedTime;
+
+
+    @JsonIgnore
+    @Enumerated(EnumType.STRING)
+    @Column(name = "trang_thai")
+    private TrangThai trangThai;
+
+    @Version
+    @Column(name = "version")
+    private Long version;
+
+
+    @PrePersist
+    public void prePersist() {
+        version = 0l;
+    }
 }

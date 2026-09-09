@@ -340,7 +340,7 @@ public class DonHangService {
         } else {
 
             page =
-                    ctDao.findByDonHang_NgayChotDonBetween(
+                    ctDao.findByDonHang_NgayChotDonBetweenOrderByDonHang_NgayChotDonDesc(
                             dto.getStart(),
                             dto.getEnd(),
                             pageable

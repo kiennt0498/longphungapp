@@ -7,6 +7,7 @@ import com.example.longphungapp.entity.*;
 import com.example.longphungapp.fileEnum.TrangThai;
 import com.example.longphungapp.repository.CongViecCTRepository;
 import com.example.longphungapp.repository.DonHangCTRepository;
+import com.example.longphungapp.repository.DonHangRepository;
 import com.example.longphungapp.repository.ImagesRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DonHangCTService {
     private final DonHangCTRepository ctDao;
+    private final DonHangRepository donHangDao;
     private final ImagesRepository imagesRepository;
     private final ImageService imageService;
     private final CongViecCTRepository cvDao;
@@ -231,4 +233,32 @@ public class DonHangCTService {
         return dto;
     }
 
+
+@Transactional(rollbackFor = Exception.class)
+    public void updateDHCT(PhieuInDto dto) {
+
+        var entity = ctDao.findById(dto.getDhctID()).orElseThrow(()-> new BadReqException("DonHangCT not found"));
+    if (!entity.getDonHang().getMaDonHang().equals(dto.getMaSanXuat())
+            && donHangDao.existsByMaDonHang(dto.getMaSanXuat())) {
+        throw new BadReqException("Mã đơn đã tồn tại");
+    }
+    String maMoi = dto.getMaSanXuat().trim().toUpperCase();
+
+        entity.setSoLuong(dto.getSoLuong());
+        entity.setCapToc(dto.getCapToc());
+        entity.setChieuRong(dto.getChieuRong());
+        entity.setChieuDai(dto.getChieuDai());
+        entity.getDonHang().setMaDonHang(maMoi);
+        cvService.updateKpiCV(entity);
+        ctDao.save(entity);
+    }
+
+
+
 }
+
+
+
+
+
+

@@ -97,24 +97,25 @@ public class SetTimeSendDataService {
                         ))
                         .toList();
 
+                log.info("gui cham cong: " + listSendData.size());
 
-        try {
 
-            // mapping data
-
-            n8nService.guiN8n(listSendData);
-
-            log.info("Send cham cong success");
-
-        } catch (Exception e) {
-
-            log.error(
-                    "Send cham cong failed from {} to {}",
-                    start,
-                    end,
-                    e
-            );
-        }
+//      try {
+//
+//          // mapping data
+//          n8nService.guiN8n(listSendData);
+//
+//            log.info("Send cham cong success");
+//
+//        } catch (Exception e) {
+//
+//            log.error(
+//                    "Send cham cong failed from {} to {}",
+//                    start,
+//                    end,
+//                    e
+//            );
+//        }
     }
 
 

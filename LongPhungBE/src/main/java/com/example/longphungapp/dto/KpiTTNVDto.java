@@ -14,4 +14,5 @@ public class KpiTTNVDto implements Serializable {
     BigDecimal kpiTT;
     String nhanVien;
     Integer thang;
+    Integer nam;
 }

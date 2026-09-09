@@ -1,6 +1,7 @@
 package com.example.longphungapp.repository;
 
 import com.example.longphungapp.entity.NhanVien;
+import com.example.longphungapp.fileEnum.TrangThai;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -39,5 +40,14 @@ public interface NhanVienRepository extends JpaRepository<NhanVien, String> {
 
     List<NhanVien> findByMaCCIn(Collection<String> maCCs);
 
+    List<NhanVien> findByNhanVienCongDoans_CongDoan_IdAndTrangThai(Integer id, TrangThai trangThai);
 
+
+    List<NhanVien> findByTrangThai(TrangThai trangThai);
+
+    List<NhanVien>
+    findByNhanVienCongDoans_CongDoan_IdInAndTrangThai(
+            List<Integer> congDoanIds,
+            TrangThai trangThai
+    );
 }

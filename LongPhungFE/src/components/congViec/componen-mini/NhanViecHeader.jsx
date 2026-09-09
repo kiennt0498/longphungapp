@@ -10,6 +10,8 @@ const NhanViecHeader = ({
   setSelectedCongDoan,
   onFilter,
 }) => {
+  
+
   const dataSelect = useMemo(
     () =>
       listCongDoan.map((item) => ({
@@ -18,6 +20,9 @@ const NhanViecHeader = ({
       })),
     [listCongDoan],
   );
+
+  console.log("listCongDoan", listCongDoan);
+  console.log("dataSelect", dataSelect);
 
   const [isNearBottom, setIsNearBottom] = useState(false);
 

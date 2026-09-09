@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * DTO for {@link PhieuIn}
@@ -28,6 +29,8 @@ public class PhieuInDto implements Serializable {
     private Boolean capToc;
     private Long quyTrinh;
     private Long dhctID;
+    private Boolean onDefaule;
+    private List<Integer> congDoanSkip;
 
 
 }

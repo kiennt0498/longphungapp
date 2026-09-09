@@ -57,7 +57,7 @@ function DonGuiPhieu({
   console.log("chuc vu: ", chucVu);
   console.log(typeof chucVu);
   
-  const showModal = (data) => {
+  const showModal = (data,phuongThuc) => {
     const found = findDataItem(data);
 
     console.log("found",found);
@@ -70,6 +70,7 @@ function DonGuiPhieu({
       chieuRong: found.chieuRong,
       soLuong: found.soLuong,
       sanPham: found.sanPham?.id,
+      phuongThuc: phuongThuc,
     };
 
     setItem(item);
@@ -148,14 +149,14 @@ function DonGuiPhieu({
       render: (_, record) => (
         <Space size="medium">
           {chucVu !== "5" && record.trangThai === "CHO_TAO_CONG_VIEC" && (
-            <Button type="primary" onClick={() => showModal(record.id)}>
+            <Button type="primary" onClick={() => showModal(record.id,"createJob")}>
               Tạo công việc
             </Button>
           )}
 
           {chucVu !== "5" && (
-            <Button type="default" onClick={() => setOpenHuy(true)}>
-              Cập nhật công
+            <Button type="default" onClick={() => showModal(record.id,"editDon")}>
+              Sửa đơn hàng
             </Button>
           )}
         </Space>

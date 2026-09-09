@@ -13,6 +13,6 @@ import java.io.Serializable;
 public class TaiKhoanDto implements Serializable {
     String sdt;
     String matKhau;
-
+    String matKhauMoi;
 
 }

@@ -17,7 +17,7 @@ import Login from "../components/Login";
 
 import NhanVienList from "../components/nhanVien/NhanVienList";
 import NhanVienForm from "../components/nhanVien/NhanVienForm";
-import KhachHangList from "../components/khachHang/KhachHangList";
+
 import { FaBox, FaRegAddressBook, FaWarehouse } from "react-icons/fa6";
 import SanPhamList from "../components/sanPham/SanPhamList";
 import UseQLCV from "../components/QLCongViec/UseQLCV";
@@ -35,15 +35,9 @@ import ChotDonForm from "../components/donHang/ChotDonForm";
 import NhanViecForm from "../components/congViec/NhanViecForm";
 import FormSanPham from "../components/sanPham/FormSanPham";
 import TaiKhoanForm from "../components/taiKhoan/TaiKhoanForm";
-import ListNguyenLieu from "../components/nguyenLieu/ListNguyenLieu";
-import ThuMuaList from "../components/nguyenLieu/ThuMuaList";
-import ListGiaNguyenLieu from "../components/nguyenLieu/ListGiaNguyenLieu";
-import XuatNhapKho from "../components/kho/XuatNhapKho";
-import Phieu from "../components/kho/Phieu";
-import ListVatTu from "../components/kho/ListVatTu";
-import FloatButtonPage from "./FloatButtonPage";
+
 import LichSuLamViec from "../components/taiKhoan/LichSuLamViec";
-import BangLocData from "../components/common/BangLocData";
+
 import { FaTasks } from "react-icons/fa";
 import AuthService from "../services/AuthService";
 import PrivateRoute from "../components/common/PrivateRoute";
@@ -52,14 +46,14 @@ import TongKPIList from "../components/thongKe/TongKPIList";
 import QuangCao from "../components/thongKe/SanPham";
 import SanPham from "../components/thongKe/SanPham";
 import PPDonHang from "../components/danhSachDon/PPDonHang";
-import KhachHangTiemNang from "../components/khachHang/KhachHangTiemNang";
-import FormKhaoSat from "../components/khachHang/FormKhaoSat/FormKhaoSat";
+
 import ListPhieu from "../components/phieuIn/ListPhieu";
 import { useSelector } from "react-redux";
 import TraCuuCC from "../components/traCuu/TraCuuCC";
 import DonHangTable from "../components/donHang/DonHangTable";
 import NhanCV from "../components/congViec/NhanCV";
 import { AiFillContainer } from "react-icons/ai";
+import PhieuCVN from "../components/phieuCVN/PhieuCVN.jsx";
 
 const { Header, Sider, Content } = Layout;
 const DashBoardPage = () => {
@@ -142,9 +136,13 @@ const DashBoardPage = () => {
       icon: <MdInventory />,
       label: "Quản lý đơn hàng đang sản xuất",
       onClick: () => navigate("/donhang/QL/all"),
-    
     },
-    { key: "4",icon: <AiFillContainer />, label: "Đơn hàng", onClick: () => navigate("/donhang") },
+    {
+      key: "4",
+      icon: <AiFillContainer />,
+      label: "Đơn hàng",
+      onClick: () => navigate("/donhang"),
+    },
     {
       key: "5",
       icon: <MdReceiptLong />,
@@ -175,29 +173,12 @@ const DashBoardPage = () => {
       onClick: () => navigate("/congviec"),
     },
 
-    //  {
-    //   key: "8",
-    //   icon: <FaWarehouse />,
-    //   label: "Quản lý kho",
-    //   children: [
-    //     {
-    //       key: "8.1",
-    //       label: "Danh sách tồn kho",
-    //       onClick: () => navigate("/kho"),
-    //     },
-    //     {
-    //       key: "8.2",
-    //       label: "Lịch sử xuất nhập",
-    //       onClick: () => navigate("/kho/phieu"),
-    //     },
-    //     {
-    //       key: "8.3",
-    //       label: "Xuất nhập kho",
-    //       onClick: () => navigate("/kho/xuat-nhap"),
-    //     },
-
-    //   ],
-    // },
+    {
+      key: "cvn",
+      icon: <FaWarehouse />,
+      label: "Phiếu CVN",
+      onClick: () => navigate("/phieucvn"),
+    },
     {
       key: "9",
       icon: <FaTasks />,
@@ -219,15 +200,17 @@ const DashBoardPage = () => {
   ];
 
   console.log("bộ phận", boPhan);
-  
 
   const allowedLabelsByRole = {
     8: ["Đơn hàng", "Công việc", "Tra cứu"],
     3: ["Công việc", "Tra cứu"],
+    2: ["Công việc", "Tra cứu"],
+    4: ["Công việc", "Tra cứu"],
     9: [
       "Sản phẩm",
       "Quản lý quy trình",
       "Quản lý đơn hàng",
+      "Phiếu CVN",
       "Đơn hàng",
       "Chốt đơn",
       "Công việc",
@@ -401,33 +384,6 @@ const DashBoardPage = () => {
                   />
                 </Route>
 
-                {/* Khách hàng */}
-                <Route
-                  path="khachhang"
-                  element={
-                    <PrivateRoute>
-                      <KhachHangList />
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/khach-hang-tiem-nang"
-                  element={
-                    <PrivateRoute>
-                      <KhachHangTiemNang />
-                    </PrivateRoute>
-                  }
-                />
-
-                <Route
-                  path="/khao-sat-khach-hang/:phone"
-                  element={
-                    <PrivateRoute>
-                      <FormKhaoSat />
-                    </PrivateRoute>
-                  }
-                />
-
                 {/* Sản phẩm */}
                 <Route path="sanpham">
                   <Route
@@ -483,14 +439,6 @@ const DashBoardPage = () => {
                       </PrivateRoute>
                     }
                   />
-                  <Route
-                    path="tao-don"
-                    element={
-                      <PrivateRoute>
-                        <FormKhaoSat />
-                      </PrivateRoute>
-                    }
-                  />
                 </Route>
                 <Route
                   path="chot-don"
@@ -539,34 +487,16 @@ const DashBoardPage = () => {
                       </PrivateRoute>
                     }
                   />
+                </Route>
 
-                </Route>
-                <Route path="kho">
-                  <Route
-                    index
-                    element={
-                      <PrivateRoute>
-                        <ListVatTu />
-                      </PrivateRoute>
-                    }
-                  />
-                  <Route
-                    path="xuat-nhap"
-                    element={
-                      <PrivateRoute>
-                        <XuatNhapKho />
-                      </PrivateRoute>
-                    }
-                  />
-                  <Route
-                    path="phieu"
-                    element={
-                      <PrivateRoute>
-                        <Phieu />
-                      </PrivateRoute>
-                    }
-                  />
-                </Route>
+                <Route
+                  path="phieucvn"
+                  element={
+                    <PrivateRoute>
+                      <PhieuCVN />
+                    </PrivateRoute>
+                  }
+                />
 
                 <Route path="thongke">
                   <Route

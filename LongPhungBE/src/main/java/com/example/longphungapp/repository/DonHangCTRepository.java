@@ -73,6 +73,8 @@ public interface DonHangCTRepository extends JpaRepository<DonHangCT, Long> {
 
     Page<DonHangCT> findByDonHang_NgayChotDonBetween(LocalDateTime ngayChotDonStart, LocalDateTime ngayChotDonEnd, Pageable pageable);
 
+
+
     @Query("""
 select distinct dhct
 from DonHangCT dhct
@@ -104,4 +106,6 @@ order by dhct.ngayUpdate asc
     Page<DonHangCT> findByDonHang_NhanVien_IdAndDonHang_NgayChotDonBetweenOrderByDonHang_NgayChotDonDesc(String id, LocalDateTime ngayChotDonStart, LocalDateTime ngayChotDonEnd, Pageable pageable);
 
     List<DonHangCT> findByDonHang_NhanVien_IdAndDonHang_TrangThaiOrderByDonHang_NgayChotDonDesc(String id, TrangThai trangThai);
+
+    Page<DonHangCT> findByDonHang_NgayChotDonBetweenOrderByDonHang_NgayChotDonDesc(LocalDateTime ngayChotDonStart, LocalDateTime ngayChotDonEnd, Pageable pageable);
 }

@@ -13,6 +13,7 @@ import {
   QRCode,
   Modal,
   Segmented,
+  Checkbox,
 } from "antd";
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
@@ -29,6 +30,7 @@ import { setListCD } from "../../redux/slide/CongDoanSlice";
 import { QuyTrinhEditor } from "../quyTrinh/quyTrinhSX/QuyTrinhEditor";
 import { Grid } from "antd";
 import { add } from "@dnd-kit/utilities";
+import DonHangService from "../../services/DonHangService";
 const { useBreakpoint } = Grid;
 
 const ChotDonForm = ({ item }) => {
@@ -45,6 +47,7 @@ const ChotDonForm = ({ item }) => {
   const [openSkip, setOpenSkip] = useState(false);
   const [congDoanSelected, setCongDoanSelected] = useState([]);
   const [Idskips, setIdskips] = useState([]);
+  const [onDefaule, setOnDefaule] = useState(false);
 
   // 🔥 cache quy trình clone
   const [qtCache, setQtCache] = useState({});
@@ -72,6 +75,7 @@ const ChotDonForm = ({ item }) => {
   const phieuInService = useMemo(() => new PhieuInService(), []);
   const quyTrinhService = useMemo(() => new QuyTrinhService(), []);
   const congDoanService = useMemo(() => new CongDoanService(), []);
+  const donHangService = useMemo(() => new DonHangService(), []);
   const [openQR, setOpenQR] = useState(false);
 
   // helper map
@@ -110,31 +114,31 @@ const ChotDonForm = ({ item }) => {
     });
   };
 
+  const fetchData = async () => {
+    try {
+      const [spRes, qtRes, cdRes] = await Promise.all([
+        sanPhamService.getList(),
+        quyTrinhService.getListQT(),
+        congDoanService.getListCD(),
+      ]);
+
+      dispatch(setListSP(spRes.data));
+      dispatch(setList(qtRes.data));
+      dispatch(setListCD(cdRes.data));
+
+      setListSPs(
+        spRes.data.map((i) => ({
+          value: i.id,
+          label: i.tenSP,
+        })),
+      );
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   // load data
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [spRes, qtRes, cdRes] = await Promise.all([
-          sanPhamService.getList(),
-          quyTrinhService.getListQT(),
-          congDoanService.getListCD(),
-        ]);
-
-        dispatch(setListSP(spRes.data));
-        dispatch(setList(qtRes.data));
-        dispatch(setListCD(cdRes.data));
-
-        setListSPs(
-          spRes.data.map((i) => ({
-            value: i.id,
-            label: i.tenSP,
-          })),
-        );
-      } catch (err) {
-        console.log(err);
-      }
-    };
-
     fetchData();
   }, []);
 
@@ -167,7 +171,12 @@ const ChotDonForm = ({ item }) => {
 
     const congDoanList = mapCongDoanByQt(qt);
 
-    setCongDoanSelected(congDoanList);
+    const listSelectCD = congDoanList.map((cd) => ({
+      value: cd.congDoanId,
+      label: cd.tenCongDoan,
+    }));
+
+    setCongDoanSelected(listSelectCD);
 
     setOriginalCongDoans(congDoanList);
 
@@ -177,36 +186,52 @@ const ChotDonForm = ({ item }) => {
     });
   };
 
-  const submitPhieu = async (values, quyTrinhId) => {
-    const dhctID = item?.id || null;
+const submitPhieu = async (values, quyTrinhId) => {
+  const payload = {
+    dhctID: item?.id ?? null,
+    maSanXuat: values.maSanXuat,
+    nguoiGui: { id: maNV },
+    quyTrinh: quyTrinhId,
+    capToc,
+    sanPham: { id: values.sanPham },
+    chieuDai: values.chieuDai,
+    chieuRong: values.chieuRong,
+    soLuong: values.soLuong,
+    onDefaule,
+    congDoanSkip: Idskips,
+  };
 
-    const payload = {
-      dhctID: dhctID,
-      maSanXuat: values.maSanXuat,
-      nguoiGui: { id: maNV },
-      quyTrinh: quyTrinhId,
-      capToc,
-      sanPham: { id: values.sanPham },
-      chieuDai: values.chieuDai,
-      chieuRong: values.chieuRong,
-      soLuong: values.soLuong,
-    };
+  console.log("payload:", payload);
 
-    console.log("payload: ", payload);
+  try {
+    const isCreate = payload.dhctID === null || item?.phuongThuc === "createJob";
 
-    const res = await phieuInService.createPhieuIn(payload);
+    const res = isCreate
+      ? await phieuInService.createPhieuIn(payload)
+      : await donHangService.updateDHCT(payload);
+
+    if (![200, 201].includes(res?.status)) {
+      toast.error("Lưu đơn thất bại!");
+      return;
+    }
+
+    toast.success("Lưu đơn thành công!");
 
     if (res.status === 200) {
-      toast.success("Lên lệnh sản xuất thành công!");
       setOpenQR(true);
       setText(values.maSanXuat);
-      form.resetFields();
-      setOriginalCongDoans([]);
-      setCapToc(false);
-    } else {
-      toast.error("Lên lệnh sản xuất thất bại!");
     }
-  };
+
+    form.resetFields();
+    setOriginalCongDoans([]);
+    setCapToc(false);
+    fetchData();
+
+  } catch (err) {
+    console.error(err);
+    toast.error("Lưu đơn thất bại!");
+  }
+};
 
   useEffect(() => {
     if (!item) return;
@@ -294,7 +319,7 @@ const ChotDonForm = ({ item }) => {
 
   const handleChangeCDSkip = (selectedIds) => {
     setIdskips(selectedIds);
-  }
+  };
 
   // submit
   // const handleSubmit = async () => {
@@ -348,7 +373,7 @@ const ChotDonForm = ({ item }) => {
   //     const res = await phieuInService.createPhieuIn(payload);
 
   //     if (res.status === 200) {
-  //       toast.success("Lên lệnh sản xuất thành công!");
+  //       toast.success("Lưu đơn thành công!");
   //       setOpenQR(true);
   //       setText(values.maSanXuat);
   //       form.resetFields();
@@ -378,12 +403,32 @@ const ChotDonForm = ({ item }) => {
     });
   };
 
+  const onChangeSkip = (checked) => {
+    if (originalCongDoans.length === 0) {
+      toast.error(
+        "Vui lòng chọn sản phẩm hoặc quy trình trước khi thêm công đoạn bỏ qua",
+      );
+
+      return;
+    }
+    setOpenSkip(checked);
+
+    const listSelectCD = originalCongDoans.map((cd) => ({
+      value: cd.congDoanId,
+      label: cd.tenCongDoan,
+    }));
+
+    setCongDoanSelected(listSelectCD);
+  };
+
+  const hideFill = item ? item.phuongThuc === "editDon" : false;
+
   return (
     <>
       <Card
         title={
           <div style={{ textAlign: "center", width: "100%" }}>
-            Lên lệnh sản xuất
+            {hideFill ? "Sửa đơn hàng" : "Lên lệnh sản xuất"}
           </div>
         }
         style={{
@@ -468,7 +513,7 @@ const ChotDonForm = ({ item }) => {
             </Col>
           </Row>
 
-          <Form.Item name="quyTrinh" label="Quy trình">
+          <Form.Item name="quyTrinh" label="Quy trình" hidden={hideFill}>
             <Select
               options={quyTrinhOptions}
               onChange={onChangeQT}
@@ -479,17 +524,18 @@ const ChotDonForm = ({ item }) => {
             />
           </Form.Item>
 
-          <Form.Item name="congDoanSkip" label="Thêm công đoạn bỏ qua">
-            <Switch
-              onChange={(checked) => setOpenSkip(checked)}
-            />
+          <Form.Item label="Thêm công đoạn bỏ qua" hidden={hideFill}>
+            <Switch onChange={onChangeSkip} value={openSkip} />
           </Form.Item>
 
-          <Form.Item name="congDoanSkip" label="Thêm công đoạn bỏ qua">
+          <Form.Item
+            hidden={!openSkip}
+            name="congDoanSkip"
+            label="Thêm công đoạn bỏ qua"
+          >
             <Select
               mode="multiple"
               allowClear
-              disabled={!openSkip}
               style={{ width: "100%" }}
               placeholder="Vui lòng chọn công đoạn bỏ qua"
               onChange={handleChangeCDSkip}
@@ -500,6 +546,7 @@ const ChotDonForm = ({ item }) => {
           <Form.Item
             name="congDoan"
             label="Công đoạn"
+            hidden={hideFill}
             rules={[
               {
                 validator: (_, value) =>
@@ -513,7 +560,7 @@ const ChotDonForm = ({ item }) => {
           </Form.Item>
 
           <Button type="primary" block size="large" onClick={handleSubmit}>
-            Gửi phiếu in
+            Lưu đơn hàng
           </Button>
         </Form>
       </Card>
@@ -556,6 +603,9 @@ const ChotDonForm = ({ item }) => {
           value={qtName}
           onChange={(e) => setQtName(e.target.value)}
         />
+        <Checkbox onChange={(e) => setOnDefaule(e.target.checked)}>
+          Lưu quy trình thành quy trình mặc định
+        </Checkbox>
       </Modal>
     </>
   );

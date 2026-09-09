@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Card, Input, List, Typography } from "antd";
 import { DndContext, closestCenter } from "@dnd-kit/core";
-import { FaRegTrashAlt } from "react-icons/fa";
+import { MdChangeCircle } from "react-icons/md";
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -187,7 +187,7 @@ export const QuyTrinhEditor = ({ value = [], onChange, options = [] }) => {
                   }}
                   onClick={() => handleRemove(item.congDoanId)}
                 >
-                  <FaRegTrashAlt />
+                  <MdChangeCircle />
                 </Typography.Text>
               </div>
             ))}

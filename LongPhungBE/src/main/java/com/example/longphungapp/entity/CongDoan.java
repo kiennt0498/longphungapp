@@ -2,6 +2,7 @@ package com.example.longphungapp.entity;
 
 
 
+import com.example.longphungapp.fileEnum.LoaiCongDoan;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -55,6 +56,14 @@ public class CongDoan {
 
   @Column(name = "dung_sl")
   private Boolean dungSL;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "loai_cong_doan")
+  private LoaiCongDoan loaiCongDoan;
+
+
+  @Column(name = "so_luong_jobs")
+  private Integer soLuongJobs;
 
   @Override
   public final boolean equals(Object o) {

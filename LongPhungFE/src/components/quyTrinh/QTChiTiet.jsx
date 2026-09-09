@@ -130,6 +130,7 @@ export default function QTChiTiet({ data, onClose, visible }) {
       open={visible}
       onCancel={handleClose}
       onOk={handleSubmit}
+      width={"50%"}
     >
       <Form form={form} layout="vertical">
       <Form.Item label="Tên quy trình" name="tenQuyTrinh">

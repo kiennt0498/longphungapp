@@ -85,4 +85,7 @@ export default class DonHangService {
       params,
     });
   };
+  updateDHCT = async ( data) => {
+    return await axiosClient.put(API_HOA_DON + "/updateDHCT", data);
+  }
 }

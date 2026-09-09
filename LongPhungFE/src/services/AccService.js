@@ -19,6 +19,7 @@ export default class AccService {
       params: {
         maNV: data.maNV,
         thang: data.start,
+        nam: data.end
       },
     });
   };

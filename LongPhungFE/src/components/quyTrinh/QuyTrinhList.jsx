@@ -7,6 +7,9 @@ import {
   Modal,
   Tooltip,
   Form,
+  Input,
+  Col,
+  Row,
 } from "antd";
 import { EditOutlined } from "@ant-design/icons";
 import { toast } from "react-toastify";
@@ -25,6 +28,7 @@ import { filterData } from "../../contexts/filterUtils";
 import CongDoanService from "../../services/CongDoanService";
 import { setListCD } from "../../redux/slide/CongDoanSlice";
 import { formatDate } from "../../helpers/formatData";
+import { FaSearch } from "react-icons/fa";
 
 const QuyTrinhList = () => {
   const service = new QuyTrinhService();
@@ -36,6 +40,7 @@ const QuyTrinhList = () => {
   const dispatch = useDispatch();
 
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [listSearch, setListSearch] = useState([]);
   const [pagination, setPagination] = useState({
     current: 1,
     pageSize: 5,
@@ -160,16 +165,32 @@ const QuyTrinhList = () => {
     getDataList();
   }, []);
 
-
+  const onSearch = async (value) => {
+    const data = value.trim().toUpperCase();
+    const findData = filtersData.filter((item) => item.tenQuyTrinh.includes(data));
+    setListSearch(findData);
+  };
 
   return (
     <div >
+<Row justify="end" style={{ marginBottom: 16 }}>
+  <Col xs={24} sm={12} md={8} lg={6}>
+    <Input.Search
+      placeholder="Nhập tên quy trình..."
+      enterButton={<FaSearch />}
+      onSearch={onSearch}
+      allowClear
+    />
+  </Col>
+</Row>
+
       <Card
       title="Danh sách quy trình"
+      extra={<Button type="primary" icon={<FaCartPlus />} onClick={() => setIsModalVisible(true)}>Thêm quy trình</Button>}
     >
       <Space direction="vertical" style={{ width: "100%", marginTop: 10 }}>
         <Table
-          dataSource={filtersData}
+          dataSource={listSearch.length > 0 ? listSearch : filtersData}
           columns={processColumns}
           rowKey="id"
           pagination={{

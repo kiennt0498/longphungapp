@@ -41,6 +41,7 @@ public class QuyTrinh {
     @Column(name = "active")
     private Boolean active;
 
+
     @PrePersist
     public void prePersist() {
         ngayTao = LocalDateTime.now();

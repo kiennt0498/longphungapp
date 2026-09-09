@@ -19,9 +19,6 @@ const TaiKhoanForm = () => {
     setModalShow(false);
   };
 
-  const onChangePass = (values) => {
-    console.log(values);
-  };
 
   const getData = async () => {
     try {
@@ -129,7 +126,6 @@ const TaiKhoanForm = () => {
       <DoiMatKhauModai
         show={modalShow}
         close={onCancel}
-        change={onChangePass}
       />
     </>
   );

@@ -182,8 +182,8 @@ public class NhanVienService {
         return newList;
     }
 
-    public KpiTTNV getKpiTT (String maNV, Integer thang) {
-        return kpiDao.findByNhanVien_IdAndThang(maNV,thang);
+    public KpiTTNV getKpiTT (String maNV, Integer thang, Integer nam) {
+        return kpiDao.findByNhanVien_IdAndThangAndNam(maNV,thang, nam);
     }
 
     public List<BoPhan> getBoPhanAll(){
@@ -220,6 +220,7 @@ public class NhanVienService {
         }
 
         Integer thang = list.get(0).getThang();
+        Integer nam = list.get(0).getNam();
 
         // Danh sách mã nhân viên gửi lên
         Set<String> maCCs = list.stream()
@@ -235,7 +236,7 @@ public class NhanVienService {
                 ));
 
         // Query 2: Load KPI của tháng
-        Map<String, KpiTTNV> kpiMap = kpiDao.findByThang(thang)
+        Map<String, KpiTTNV> kpiMap = kpiDao.findByThangAndNam(thang,nam)
                 .stream()
                 .collect(Collectors.toMap(
                         k -> k.getNhanVien().getMaCC(),
@@ -261,6 +262,7 @@ public class NhanVienService {
                 entity = new KpiTTNV();
                 entity.setNhanVien(nv);
                 entity.setThang(thang);
+                entity.setNam(nam);
             }
 
             entity.setKpiTT(dto.getKpiTT());

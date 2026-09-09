@@ -9,6 +9,7 @@ import com.example.longphungapp.service.CongViecService;
 import com.example.longphungapp.service.DonHangService;
 import com.example.longphungapp.service.ThongBaoDonHangService;
 import com.example.longphungapp.service.WebSocketService;
+import com.example.longphungapp.service.automation.DispatchCoordinator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,7 @@ public class CongViecController {
     private final DonHangService donHangService;
     private final ThongBaoDonHangService thongBao;
     private final WebSocketService webSocketService;
+    private final DispatchCoordinator dispatchCoordinator;
 
 
     @GetMapping("/jobs")
@@ -49,7 +51,7 @@ public class CongViecController {
     public void acceptJob(NhanViecReq req) {
         Long id = req.getId();
         String maNV = req.getMaNV();
-
+        log.info("maNV: {}", maNV);
         service.setViec(id,maNV, TrangThai.DANG_SAN_XUAT,true);
 
         webSocketService.reloadJobs();
@@ -63,28 +65,30 @@ public class CongViecController {
         messagingTemplate.convertAndSend("/topic/jobsNhan/" + id, service.findByNhanVien_IdAndTrangThai(id, TrangThai.DANG_SAN_XUAT));
     }
 
-    @MessageMapping("noptk")
-    public void nop(@Payload NhanViecReq req) {
-
-        service.setViec(req.getId(), null, TrangThai.CHO_DUYET, true);
-        service.setDonHangCT(req.getId(), TrangThai.CHO_DUYET, true);
-        donHangService.setImage(req.getId(), req.getFile());
-
-        String maNVTao = service.getMaNVTao(req.getId());
-
-        messagingTemplate.convertAndSend("/topic/jobsNhan/" + req.getMaNV(), service.findByNhanVien_IdAndTrangThai(req.getMaNV(), TrangThai.DANG_SAN_XUAT));
-        messagingTemplate.convertAndSend("/topic/jobsduyet/" + req.getMaNV(), service.findByNhanVien_IdAndTrangThai(req.getMaNV(), TrangThai.CHO_DUYET));
-        tbService.thongBaoDonChoDuyet(maNVTao);
-    }
+//    @MessageMapping("noptk")
+//    public void nop(@Payload NhanViecReq req) {
+//
+//        service.setViec(req.getId(), null, TrangThai.CHO_DUYET, true);
+//        service.setDonHangCT(req.getId(), TrangThai.CHO_DUYET, true);
+//        donHangService.setImage(req.getId(), req.getFile());
+//
+//        String maNVTao = service.getMaNVTao(req.getId());
+//
+//        messagingTemplate.convertAndSend("/topic/jobsNhan/" + req.getMaNV(), service.findByNhanVien_IdAndTrangThai(req.getMaNV(), TrangThai.DANG_SAN_XUAT));
+//        messagingTemplate.convertAndSend("/topic/jobsduyet/" + req.getMaNV(), service.findByNhanVien_IdAndTrangThai(req.getMaNV(), TrangThai.CHO_DUYET));
+//        tbService.thongBaoDonChoDuyet(maNVTao);
+//    }
 
     @MessageMapping("nopcv")
     public void nopcv(@Payload NhanViecReq req) {
         Long id = req.getId();
         String maNV = req.getMaNV();
-        service.hoanThanhCV(id, maNV);
-        var nv = service.getNhanVienTK(id, true);
-        messagingTemplate.convertAndSend("/topic/jobshoanthanhtk/" + nv, service.findByNhanVien_IdAndTrangThai(nv, TrangThai.DA_GIAO));
-        getJobsNhan(nv);
+
+        var idCV = service.hoanThanhCV(id, maNV);
+
+        dispatchCoordinator.dispatchNextAfterComplete(idCV,maNV);
+        messagingTemplate.convertAndSend("/topic/jobshoanthanhtk/" + maNV, service.findByNhanVien_IdAndTrangThai(maNV, TrangThai.DA_GIAO));
+        getJobsNhan(maNV);
         getJobsDuyet(maNV);
         webSocketService.reloadJobs();
     }
@@ -139,6 +143,7 @@ public class CongViecController {
     public void handelHoanDonCV(@Payload HoanDonDto dto){
         System.out.println("maNV: " + dto.getMaNV());
         service.hoanDon(dto.getId(),dto.getSoLuongHoan());
+        dispatchCoordinator.dispatchNextJob(dto.getMaNV());
         getJobsNhan(dto.getMaNV());
         getJobsDuyet(dto.getMaNV());
         webSocketService.reloadJobs();
