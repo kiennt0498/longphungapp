@@ -8,7 +8,6 @@ import com.example.longphungapp.service.automation.DispatchCoordinator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,17 +42,17 @@ public class WebSocketEventListener {
                 .build();
 
         onlineEmployeeManager.online(session);
-        try {
-            List<LoaiCongDoan> listLoaiCD = nv.getNhanVienCongDoans().stream()
-                    .map(nvcd -> nvcd.getCongDoan().getLoaiCongDoan())
-                    .distinct()
-                    .toList();
-            dispatchCoordinator.dispatchForEmployee(maNV, listLoaiCD);
-        } catch (Exception e) {
-            log.error("Dispatch failed for {}", maNV, e);
-        }
-        log.info("online employee " + maNV);
-        log.info("phan viec thanh cong ");
+        // try {
+        // List<LoaiCongDoan> listLoaiCD = nv.getNhanVienCongDoans().stream()
+        // .map(nvcd -> nvcd.getCongDoan().getLoaiCongDoan())
+        // .distinct()
+        // .toList();
+        // dispatchCoordinator.dispatchForEmployee(maNV, listLoaiCD);
+        // } catch (Exception e) {
+        // log.error("Dispatch failed for {}", maNV, e);
+        // }
+        // log.info("online employee " + maNV);
+        // log.info("phan viec thanh cong ");
     }
 
     public void handleDisconnect(String sessionId) {

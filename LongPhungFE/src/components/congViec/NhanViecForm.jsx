@@ -137,6 +137,10 @@ useEffect(() => {
     selectedCongDoan;
 }, [selectedCongDoan]);
 
+  const handleJobsNhanUpdateRef = useRef(null);
+  const handleJobsHoanThanhUpdateRef = useRef(null);
+  const handleServerErrorRef = useRef(null);
+
   // ================= SOCKET =================
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -172,36 +176,17 @@ useEffect(() => {
       onConnect: () => {
         console.log("STOMP Connected");
 
-        // client.subscribe("/topic/jobs", (message) => {
-        //   const data = JSON.parse(message.body);
-
-        // setListNhan((prev) => {
-        //   if (prev.length === data.length) {
-        //     const same = prev.every(
-        //       (item, index) =>
-        //         item.id === data[index]?.id &&
-        //         item.trangThai === data[index]?.trangThai &&
-        //         item.soLuongConLai === data[index]?.soLuongConLai,
-        //     );
-
-        //     if (same) {
-        //       return prev;
-        //     }
-        //   }
-
-        //   return data;
-        // });
-        // });
-
         client.subscribe("/topic/jobs", () => {
           loadJobs(
             pageRef.current,
             selectedCongDoanRef.current ?? null
           );
         });
+
         client.subscribe(`/topic/jobsNhan/${maNV}`, (message) => {
           const data = JSON.parse(message.body);
           setListDaNhan(data);
+          handleJobsNhanUpdateRef.current?.(data);
           console.count("socket jobs");
           setNewTaskNhan(data.length);
         });
@@ -217,7 +202,13 @@ useEffect(() => {
         client.subscribe(`/topic/jobshoanthanhtk/${maNV}`, (message) => {
           const data = JSON.parse(message.body);
           setListHoanThanh(data);
+          handleJobsHoanThanhUpdateRef.current?.(data);
           setNewTaskCompleted(data.length);
+        });
+
+        client.subscribe(`/topic/jobsError/${maNV}`, (message) => {
+          const errorMsg = typeof message.body === "string" ? message.body : JSON.stringify(message.body);
+          handleServerErrorRef.current?.(errorMsg);
         });
 
         sendTacVuData();
@@ -233,10 +224,12 @@ useEffect(() => {
 
       onWebSocketError: (event) => {
         console.error("WebSocket Error:", event);
+        handleServerErrorRef.current?.("Lỗi kết nối WebSocket");
       },
 
       onStompError: (frame) => {
         console.error("Broker Error:", frame);
+        handleServerErrorRef.current?.(frame?.headers?.message || "Lỗi giao tiếp máy chủ");
 
         // Chỉ logout nếu backend báo Unauthorized
         if (
@@ -267,7 +260,16 @@ useEffect(() => {
   }, [listNhan, listDaNhan]);
 
   // ================= HOOKS =================
-  const { handleNhanViec, handleNopViec, handHoanDon } = useNhanViec(
+  const {
+    handleNhanViec,
+    handleNopViec,
+    handHoanDon,
+    loadingNhanId,
+    loadingNopId,
+    handleJobsNhanUpdate,
+    handleJobsHoanThanhUpdate,
+    handleServerError,
+  } = useNhanViec(
     stompClient,
     maNV,
     {
@@ -278,6 +280,10 @@ useEffect(() => {
       setIsModalOpen,
     },
   );
+
+  handleJobsNhanUpdateRef.current = handleJobsNhanUpdate;
+  handleJobsHoanThanhUpdateRef.current = handleJobsHoanThanhUpdate;
+  handleServerErrorRef.current = handleServerError;
 
   // ================= ACTIONS =================
   const sendTacVuData = () => {
@@ -341,6 +347,8 @@ const handleFilterCongDoan = () => {
         handleChangePage={handlePageChange}
         onTabClick={handleTabClick}
         setFileUp={setFileUp}
+        loadingNhanId={loadingNhanId}
+        loadingNopId={loadingNopId}
       />
 
       <JobFocusOverlay
@@ -351,6 +359,8 @@ const handleFilterCongDoan = () => {
         handleNopViec={handleNopViec}
         handleNhanViec={handleNhanViec}
         handHoanDon={handHoanDon}
+        loadingNhanId={loadingNhanId}
+        loadingNopId={loadingNopId}
       />
 
       <ModalQR

@@ -8,12 +8,10 @@ import {
   Tooltip,
   Typography,
 } from "antd";
-import { formatCurrency, formatDate } from "../../helpers/formatData";
-import { useState } from "react";
+import { formatDate } from "../../helpers/formatData";
 import { FaArrowCircleLeft } from "react-icons/fa";
-import { RollbackOutlined } from "@ant-design/icons";
 import "./JobCardStyles.scss";
-import Title from "antd/es/typography/Title";
+
 const { Text } = Typography;
 
 const JobCard = ({
@@ -30,6 +28,8 @@ const JobCard = ({
   showButton3,
   bgColor,
   showTime,
+  loadingBtn1,
+  loadingBtn2
 }) => {
   const getWaitingTime = (hours) => {
     const days = Math.floor(hours / 24);
@@ -128,6 +128,7 @@ const JobCard = ({
                 color="cyan"
                 variant="outlined"
                 block
+                loading={Boolean(loadingBtn1)}
                 onClick={() => onButtonClick(item)}
               >
                 {textButton}
@@ -138,6 +139,7 @@ const JobCard = ({
                 color="green"
                 variant="outlined"
                 block
+                loading={Boolean(loadingBtn2)}
                 onClick={() => onButtonClick2(item)}
               >
                 {textButton2}

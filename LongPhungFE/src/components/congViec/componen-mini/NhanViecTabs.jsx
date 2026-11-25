@@ -28,6 +28,8 @@ const NhanViecTabs = ({
   total,
   handleChangePage,
   listCongDoan,
+  loadingNhanId,
+  loadingNopId,
 }) => {
   const items = [
     {
@@ -39,7 +41,18 @@ const NhanViecTabs = ({
           {newTask > 0 && <Badge count={newTask} />}
         </span>
       ),
-      children: <NhanCV listNhan={listNhan} listCongDoan={listCongDoan} handleNhanViec={onNhanViec}  setNewTask={setNewTask} page={page} total={total} handleChangePage={handleChangePage}/>,
+      children: (
+        <NhanCV
+          listNhan={listNhan}
+          listCongDoan={listCongDoan}
+          handleNhanViec={onNhanViec}
+          loadingNhanId={loadingNhanId}
+          setNewTask={setNewTask}
+          page={page}
+          total={total}
+          handleChangePage={handleChangePage}
+        />
+      ),
     },
     {
       key: "2",
@@ -54,6 +67,7 @@ const NhanViecTabs = ({
         <DaNhanCV
           listDaNhan={listDaNhan}
           handleNopViec={onNopViec}
+          loadingNopId={loadingNopId}
           handHoanDon={onHoanDon}
           isModalOpen={isModalOpen}
           setIsUpload={setIsUpload}

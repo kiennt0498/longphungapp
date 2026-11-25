@@ -25,6 +25,7 @@ const DaNhanCV = ({
   setIsUpload,
   setFileUp,
   handHoanDon,
+  loadingNopId,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [congViec, setCongViec] = useState({});
@@ -99,6 +100,7 @@ const DaNhanCV = ({
               bgColor={getBackgroundColor(i.ngayTao, i.capToc)}
               item={i}
               showButton={true}
+              loadingBtn1={Number(loadingNopId) === Number(i.id)}
               onButtonClick={handleNopViec}
               textButton="Đã làm xong"
               showButton2={false}

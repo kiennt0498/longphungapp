@@ -19,8 +19,7 @@ public class DispatchStrategyFactory {
         this.strategies = strategyList.stream()
                 .collect(Collectors.toMap(
                         DispatchStrategy::getType,
-                        Function.identity()
-                ));
+                        Function.identity()));
 
     }
 
@@ -30,8 +29,7 @@ public class DispatchStrategyFactory {
 
         if (strategy == null) {
             throw new IllegalArgumentException(
-                    "Không tìm thấy DispatchStrategy: " + type
-            );
+                    "Khong tim thay DispatchStrategy: " + type);
         }
 
         return strategy;

@@ -13,6 +13,9 @@ import {
   DatePicker,
   Grid,
   Tag,
+  Spin,
+  Pagination,
+  Empty,
 } from "antd";
 import viVN from "antd/es/locale/vi_VN";
 import dayjs from "dayjs";
@@ -28,6 +31,8 @@ function LichSuLamViec() {
   const [data, setData] = useState([]);
   const [kpitt, setKpiTT] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
   const [form] = Form.useForm();
 
   const service = new AccService();
@@ -47,6 +52,7 @@ function LichSuLamViec() {
       ]);
 
       setData(res.data || []);
+      setCurrentPage(1);
       setKpiTT(resKpiTT.data?.kpiTT || null);
     } catch (e) {
       console.error(e);
@@ -218,11 +224,38 @@ function LichSuLamViec() {
 
       {/* DATA */}
       {isMobile ? (
-        <div>
-          {data.map((item, i) => (
-            <MobileItem key={item.id} item={item} index={i} />
-          ))}
-        </div>
+        <Spin spinning={loading}>
+          {data.length > 0 ? (
+            <>
+              {data
+                .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                .map((item, i) => (
+                  <MobileItem
+                    key={item.id}
+                    item={item}
+                    index={(currentPage - 1) * pageSize + i}
+                  />
+                ))}
+
+              <Pagination
+                current={currentPage}
+                pageSize={pageSize}
+                total={data.length}
+                onChange={(page) => setCurrentPage(page)}
+                size="small"
+                showSizeChanger={false}
+                showTotal={(total) => `Tổng ${total} công việc`}
+                style={{
+                  marginTop: 16,
+                  marginBottom: 20,
+                  textAlign: "center",
+                }}
+              />
+            </>
+          ) : (
+            <Empty description="Chưa có lịch sử công việc" />
+          )}
+        </Spin>
       ) : (
         <Table
           loading={loading}

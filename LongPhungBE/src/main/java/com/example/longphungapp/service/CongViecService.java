@@ -1,6 +1,5 @@
 package com.example.longphungapp.service;
 
-
 import com.example.longphungapp.Exception.BadReqException;
 import com.example.longphungapp.Interface.MapperInterface;
 import com.example.longphungapp.component.DateTimeUtils;
@@ -31,7 +30,6 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.client.RestTemplate;
 
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -61,7 +59,6 @@ public class CongViecService {
     private final DispatchCoordinator coordinator;
     private final DispatchBlacklistService blacklistService;
 
-
     private Double kichThuocMica = 2880000.0;
     private Double tiLeKeo = 0.0014;
     private String dongGoi = "NHÂN VIÊN ĐÓNG GÓI";
@@ -70,7 +67,6 @@ public class CongViecService {
     private BigDecimal kpiXuong = BigDecimal.valueOf(0.02);
     private BigDecimal kpiKhu = BigDecimal.valueOf(0.03);
 
-
     public List<CongViecCT> findAll() {
         return congViecCTRepo.findAll();
     }
@@ -78,8 +74,7 @@ public class CongViecService {
     public JobPageResponse findJobPage(
             Integer pageNo,
             Integer pageSize,
-            Integer congDoanId
-    ) {
+            Integer congDoanId) {
 
         PageRequest pageable = PageRequest.of(pageNo, pageSize);
 
@@ -89,15 +84,13 @@ public class CongViecService {
             page = congViecCTRepo.findByTrangThaiAndTacVuOrderByNgayTaoAsc(
                     TrangThai.CHO_NHAN_DON,
                     TacVu.SAN_XUAT,
-                    pageable
-            );
+                    pageable);
         } else {
             page = congViecCTRepo.findByTrangThaiAndCongDoan_IdAndTacVuOrderByNgayTaoAsc(
                     TrangThai.CHO_NHAN_DON,
                     congDoanId,
                     TacVu.SAN_XUAT,
-                    pageable
-            );
+                    pageable);
         }
 
         var listDto = page.getContent()
@@ -108,12 +101,8 @@ public class CongViecService {
         return new JobPageResponse(
                 listDto,
                 page.getTotalElements(),
-                page.getTotalPages()
-        );
+                page.getTotalPages());
     }
-
-
-
 
     public List<CongViecCTDto> findByTrangThai(TrangThai trangThai) {
 
@@ -123,8 +112,6 @@ public class CongViecService {
                 .map(item -> toDto(item, trangThai))
                 .toList();
     }
-
-
 
     public List<CongViecCTDto> findByNhanVien_IdAndTrangThai(String id, TrangThai trangThai) {
 
@@ -146,29 +133,28 @@ public class CongViecService {
         if (isViec) {
             congViec = congViecCTRepo.findById(id)
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy công việc"));
-        }else{
+        } else {
             var list = congViecCTRepo.findByDonHangCT_Id(id);
-            if(list == null){
+            if (list == null) {
                 throw new BadReqException("Không tìm thấy công việc");
             }
-            congViec = list.stream().filter(i-> i.getTrangThai() == TrangThai.DA_GIAO)
-                    .findFirst().orElseThrow(()-> new BadReqException("Không tìm thấy công việc"));
+            congViec = list.stream().filter(i -> i.getTrangThai() == TrangThai.DA_GIAO)
+                    .findFirst().orElseThrow(() -> new BadReqException("Không tìm thấy công việc"));
         }
         return congViec.getNhanVien().getId();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void setViec(Long id, String maNV,
-                        TrangThai trangThai,
-                        Boolean isViec) {
+            TrangThai trangThai,
+            Boolean isViec) {
 
         CongViecCT congViec;
 
         if (isViec) {
 
             congViec = congViecCTRepo.findById(id)
-                    .orElseThrow(() ->
-                            new RuntimeException("Không tìm thấy công việc"));
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy công việc"));
 
             TrangThai oldStatus = congViec.getTrangThai();
 
@@ -187,8 +173,7 @@ public class CongViecService {
             congViec = list.stream()
                     .filter(i -> i.getTrangThai() != TrangThai.DA_GIAO)
                     .findFirst()
-                    .orElseThrow(() ->
-                            new BadReqException("Không tìm thấy công việc"));
+                    .orElseThrow(() -> new BadReqException("Không tìm thấy công việc"));
         }
 
         var now = LocalDateTime.now();
@@ -201,8 +186,7 @@ public class CongViecService {
         donHangCTRepository.save(dhct);
         if (maNV != null) {
             NhanVien nhanVien = nhanVienRepository.findById(maNV)
-                    .orElseThrow(() ->
-                            new BadReqException("Không tìm thấy nhân viên: " + maNV));
+                    .orElseThrow(() -> new BadReqException("Không tìm thấy nhân viên: " + maNV));
 
             congViec.setNhanVien(nhanVien);
         }
@@ -213,7 +197,6 @@ public class CongViecService {
             handleDaGiao(congViec, congViec.getNhanVien());
         }
     }
-
 
     private void handleDaGiao(CongViecCT congViec, NhanVien nhanVien) {
         congViec.setNgayGiao(LocalDateTime.now());
@@ -231,7 +214,7 @@ public class CongViecService {
         lichSu.setKpi(kpi);
 
         var newLSCV = lichSuCVRepo.save(lichSu);
-        setKPIQL(congViec,newLSCV);
+        setKPIQL(congViec, newLSCV);
 
     }
 
@@ -240,7 +223,8 @@ public class CongViecService {
         var donHang = donHangCT.getDonHang();
         var phanPhoi = phanPhoiDonHangRepository.findByDonHang_Id(donHang.getId());
 
-        if (phanPhoi == null) return;
+        if (phanPhoi == null)
+            return;
 
         var xuong = phanPhoi.getXuong();
         var khu = phanPhoi.getKhu();
@@ -271,19 +255,19 @@ public class CongViecService {
     public void setDonHangCT(Long id, TrangThai trangThai, Boolean isViec) {
         DonHangCT donHangCT;
         try {
-            if(isViec){
-                donHangCT= congViecCTRepo.findById(id)
-                        .orElseThrow(()-> new RuntimeException("Không tìm thấy đơn hàng")).getDonHangCT();
-            }else{
+            if (isViec) {
+                donHangCT = congViecCTRepo.findById(id)
+                        .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng")).getDonHangCT();
+            } else {
                 donHangCT = donHangCTRepository.findById(id)
-                        .orElseThrow(()-> new RuntimeException("Không tìm thấy đơn hàng"));
+                        .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
             }
 
-            System.out.println("id don hang"+donHangCT.getId());
+            System.out.println("id don hang" + donHangCT.getId());
             donHangCT.setTrangThai(trangThai);
             var dhct = donHangCTRepository.save(donHangCT);
 
-            System.out.println("da set thanh cong: " +dhct.getId()+" "+ dhct.getTrangThai().toString());
+            System.out.println("da set thanh cong: " + dhct.getId() + " " + dhct.getTrangThai().toString());
 
             var listDonCT = donHangCTRepository.findByDonHang_MaDonHang(donHangCT.getDonHang().getMaDonHang());
             var donHangCTChuaGiao = listDonCT.stream().filter(ct -> ct.getTrangThai() != TrangThai.DA_GIAO).toList();
@@ -374,8 +358,7 @@ public class CongViecService {
             newCV.setCongDoan(nextCongDoan.getCongDoan());
 
             newCV.setKpi(
-                    calculateKpi(nextCongDoan.getCongDoan(), donHangCT)
-            );
+                    calculateKpi(nextCongDoan.getCongDoan(), donHangCT));
 
             newCV = congViecCTRepo.save(newCV);
 
@@ -390,23 +373,22 @@ public class CongViecService {
 
         updateTraCuu(maDonHang);
 
-
-
         return newCV.getId();
     }
 
     private void checkCongDoan(CongDoan cd, DonHangCT donHangCT) {
-        if(cd.getTenCongDoan().equalsIgnoreCase(kiemHang)){
-            var dh = donHangRepo.findById(donHangCT.getDonHang().getId()).orElseThrow(()-> new BadReqException("không tìm thấy đơn hàng"));
+        if (cd.getTenCongDoan().equalsIgnoreCase(kiemHang)) {
+            var dh = donHangRepo.findById(donHangCT.getDonHang().getId())
+                    .orElseThrow(() -> new BadReqException("không tìm thấy đơn hàng"));
             dh.setTrangThai(TrangThai.CHO_DUYET);
 
             var sendData = new DonHangSheetDto();
-            if(dh.getNhanVien() != null){
+            if (dh.getNhanVien() != null) {
                 sendData.setNvTD(dh.getNhanVien().getMaCC());
                 sendData.setMaDonHang(dh.getMaDonHang());
                 n8nService.thongBaoDuyetDon(sendData);
             }
-            try{
+            try {
                 donHangRepo.save(dh);
 
             } catch (Exception e) {
@@ -415,58 +397,52 @@ public class CongViecService {
         }
     }
 
-
-
     @Transactional(rollbackFor = Exception.class)
-    public Long createFistJobs(Long id){
-        System.out.println("id don tao cv: "+ id);
+    public Long createFistJobs(Long id) {
+        System.out.println("id don tao cv: " + id);
         var found = donHangCTRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("Không tìm thấy đơn hàng"));
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
-            var heSo = found.getSanPham().getHeSoS();
-            System.out.println("heSo: "+ heSo);
+        var heSo = found.getSanPham().getHeSoS();
+        System.out.println("heSo: " + heSo);
 
-            var quyTrinh = quyTrinhRepository.findById(found.getQuyTrinh().getId()).orElseThrow(()->new BadReqException("không tìm thấy quy trình"));
+        var quyTrinh = quyTrinhRepository.findById(found.getQuyTrinh().getId())
+                .orElseThrow(() -> new BadReqException("không tìm thấy quy trình"));
 
-            var cdOpt = quyTrinh.getQuyTrinhCongDoans()
-                    .stream()
-                    .filter(j -> j.getThuTu() != null && j.getThuTu() == 1)
-                    .findFirst();
+        var cdOpt = quyTrinh.getQuyTrinhCongDoans()
+                .stream()
+                .filter(j -> j.getThuTu() != null && j.getThuTu() == 1)
+                .findFirst();
 
-            if (cdOpt.isEmpty()) {
-                throw new BadReqException("Không có công đoạn bắt đầu cho sản phẩm");
-            }
+        if (cdOpt.isEmpty()) {
+            throw new BadReqException("Không có công đoạn bắt đầu cho sản phẩm");
+        }
 
+        var cv = new CongViecCT();
+        var kpi = calculateKpi(cdOpt.get().getCongDoan(), found);
+        var sl = found.getSoLuong();
+        cv.setDonHangCT(found);
+        cv.setCongDoan(cdOpt.get().getCongDoan());
+        cv.setKpi(kpi);
+        cv.setTrangThai(TrangThai.CHO_NHAN_DON);
+        cv.setTacVu(TacVu.SAN_XUAT);
+        cv.setSoLuong(sl);
+        cv.setNhanVien(null);
+        cv.setSoLuongConLai(sl);
+        cv.setSoLuongDaLam(0);
+        cv.setCapToc(found.getCapToc());
+        var diem = tinhDiem(found);
+        cv.setDiemUuTien(diem);
 
+        var newCVCT = congViecCTRepo.save(cv);
 
-            var cv = new CongViecCT();
-            var kpi = calculateKpi(cdOpt.get().getCongDoan(),found);
-            var sl = found.getSoLuong();
-            cv.setDonHangCT(found);
-            cv.setCongDoan(cdOpt.get().getCongDoan());
-            cv.setKpi(kpi);
-            cv.setTrangThai(TrangThai.CHO_NHAN_DON);
-            cv.setTacVu(TacVu.SAN_XUAT);
-            cv.setSoLuong(sl);
-            cv.setNhanVien(null);
-            cv.setSoLuongConLai(sl);
-            cv.setSoLuongDaLam(0);
-            cv.setCapToc(found.getCapToc());
-            var diem = tinhDiem(found);
-            cv.setDiemUuTien(diem);
+        var donHang = found.getDonHang();
+        donHang.setTrangThai(TrangThai.DANG_SAN_XUAT);
 
-            var newCVCT = congViecCTRepo.save(cv);
+        donHangRepo.save(donHang);
+        webSocketService.reloadListDonHang();
 
-
-
-            var donHang = found.getDonHang();
-            donHang.setTrangThai(TrangThai.DANG_SAN_XUAT);
-
-            donHangRepo.save(donHang);
-            webSocketService.reloadListDonHang();
-
-            return newCVCT.getId();
-
+        return newCVCT.getId();
 
     };
 
@@ -476,7 +452,7 @@ public class CongViecService {
         var cv = congViecCTRepo.findById(congViecId)
                 .orElseThrow(() -> new BadReqException("Không tìm thấy công việc"));
 
-        blacklistService.add(cv,cv.getNhanVien());
+        blacklistService.add(cv, cv.getNhanVien());
         var maDonHang = cv.getDonHangCT().getDonHang().getMaDonHang();
 
         if (soLuongNhap < 0) {
@@ -494,13 +470,13 @@ public class CongViecService {
         cv.setSoLuongConLai(cv.getSoLuong() - cv.getSoLuongDaLam());
 
         // lưu lịch sử + KPI
-//        saveLichSu(cv, cv.getNhanVien(), soLuongNhap);
+        // saveLichSu(cv, cv.getNhanVien(), soLuongNhap);
 
         // nếu hoàn thành hết
-//        if (cv.getSoLuongDaLam().equals(cv.getSoLuong())) {
-//            cv.setTrangThai(TrangThai.DA_GIAO);
-//            createCVCT(cv.getId()); // sang công đoạn tiếp
-//        }
+        // if (cv.getSoLuongDaLam().equals(cv.getSoLuong())) {
+        // cv.setTrangThai(TrangThai.DA_GIAO);
+        // createCVCT(cv.getId()); // sang công đoạn tiếp
+        // }
         cv.setNhanVien(null);
         cv.setTrangThai(TrangThai.CHO_NHAN_DON);
         cv.setNgayNhan(null);
@@ -511,50 +487,50 @@ public class CongViecService {
         congViecCTRepo.save(cv);
     }
 
-//    public void capNhatTonKho(CongViecCT congViec, boolean haiMat, boolean isCongLai) {
-//        DonHangCT dh = congViec.getDonHangCT();
-//        double dienTich = dh.getChieuDai() * dh.getChieuRong();
-//        int soLuong = dh.getSoLuong();
-//
-//        for (VatTu vatTu : dh.getSanPham().getNguyenVatLieus()) {
-//            TonKho tonKho = tonKhoRepo.findByVatTu_Id(vatTu.getId());
-//            long donViId = vatTu.getDoViTinh().getId();
-//
-//            double deltaKichThuoc = 0;
-//            long deltaSoLuong = 0;
-//
-//            if (donViId == 4) { // mica theo diện tích
-//                deltaKichThuoc = dienTich * soLuong;
-//                deltaSoLuong = (long) (deltaKichThuoc / kichThuocMica);
-//            } else if (donViId == 5) { // keo theo diện tích và tỉ lệ
-//                double soMat = haiMat ? 2 : 1;
-//                deltaKichThuoc = dienTich * soLuong * tiLeKeo * soMat;
-//                deltaSoLuong = (long) (deltaKichThuoc / 800);
-//            } else { // các vật tư còn lại
-//                deltaSoLuong = soLuong;
-//            }
-//
-//            if (isCongLai) {
-//                tonKho.setKichThuoc(tonKho.getKichThuoc() + deltaKichThuoc);
-//                tonKho.setSoLuong(tonKho.getSoLuong() + deltaSoLuong);
-//            } else {
-//                if (donViId == 4 || donViId == 5) {
-//                    tonKho.setKichThuoc(tonKho.getKichThuoc() - deltaKichThuoc);
-//                }
-//                tonKho.setSoLuong(tonKho.getSoLuong() - deltaSoLuong);
-//            }
-//
-//            tonKhoRepo.save(tonKho);
-//        }
-//    }
+    // public void capNhatTonKho(CongViecCT congViec, boolean haiMat, boolean
+    // isCongLai) {
+    // DonHangCT dh = congViec.getDonHangCT();
+    // double dienTich = dh.getChieuDai() * dh.getChieuRong();
+    // int soLuong = dh.getSoLuong();
+    //
+    // for (VatTu vatTu : dh.getSanPham().getNguyenVatLieus()) {
+    // TonKho tonKho = tonKhoRepo.findByVatTu_Id(vatTu.getId());
+    // long donViId = vatTu.getDoViTinh().getId();
+    //
+    // double deltaKichThuoc = 0;
+    // long deltaSoLuong = 0;
+    //
+    // if (donViId == 4) { // mica theo diện tích
+    // deltaKichThuoc = dienTich * soLuong;
+    // deltaSoLuong = (long) (deltaKichThuoc / kichThuocMica);
+    // } else if (donViId == 5) { // keo theo diện tích và tỉ lệ
+    // double soMat = haiMat ? 2 : 1;
+    // deltaKichThuoc = dienTich * soLuong * tiLeKeo * soMat;
+    // deltaSoLuong = (long) (deltaKichThuoc / 800);
+    // } else { // các vật tư còn lại
+    // deltaSoLuong = soLuong;
+    // }
+    //
+    // if (isCongLai) {
+    // tonKho.setKichThuoc(tonKho.getKichThuoc() + deltaKichThuoc);
+    // tonKho.setSoLuong(tonKho.getSoLuong() + deltaSoLuong);
+    // } else {
+    // if (donViId == 4 || donViId == 5) {
+    // tonKho.setKichThuoc(tonKho.getKichThuoc() - deltaKichThuoc);
+    // }
+    // tonKho.setSoLuong(tonKho.getSoLuong() - deltaSoLuong);
+    // }
+    //
+    // tonKhoRepo.save(tonKho);
+    // }
+    // }
 
-    public String getMaNVTao(Long id){
-        var congViec = congViecCTRepo.findById(id).orElseThrow(()-> new BadReqException("Không tìm thấy công việc"));
+    public String getMaNVTao(Long id) {
+        var congViec = congViecCTRepo.findById(id).orElseThrow(() -> new BadReqException("Không tìm thấy công việc"));
         return congViec.getDonHangCT().getDonHang().getNhanVien().getId();
     }
 
     // --- PRIVATE METHODS ---
-
 
     private void updateTrangThaiDonHang(String maDonHang) {
         var listDonCT = donHangCTRepository.findByDonHang_MaDonHang(maDonHang);
@@ -562,7 +538,6 @@ public class CongViecService {
         if (allChuaGiao) {
 
             var donHang = donHangRepo.findByMaDonHang(maDonHang);
-
 
             donHang.setTrangThai(TrangThai.CHO_VAN_CHUYEN);
             donHangRepo.save(donHang);
@@ -593,7 +568,7 @@ public class CongViecService {
                             if (sanPham.getQuyTrinh() != null) {
                                 sanPham.getQuyTrinh().setQuyTrinhCongDoans(null);
                             }
-//                            sanPham.setNguyenVatLieus(null);
+                            // sanPham.setNguyenVatLieus(null);
                         }
                     }
                 })
@@ -612,21 +587,21 @@ public class CongViecService {
 
     private BigDecimal calculateKpi(CongDoan congDoan, DonHangCT donHang) {
 
-        if(congDoan.getTenCongDoan().equalsIgnoreCase(dongGoi)){
+        if (congDoan.getTenCongDoan().equalsIgnoreCase(dongGoi)) {
             var dataKpi = xuatKhoDongGoiRepository.findBySanPham_Id(donHang.getSanPham().getId());
 
-            if(dataKpi != null){
-                var kpi = (dataKpi.getKpiDongGoi() * donHang.getSoLuong()) + 1000;
+            if (dataKpi != null) {
+                var kpi = (dataKpi.getKpiDongGoi() * donHang.getSoLuong()) + 2000;
                 return BigDecimal.valueOf(kpi);
             }
 
             return BigDecimal.ONE;
         }
 
-        if(congDoan.getTenCongDoan().equalsIgnoreCase(xuatKho)){
+        if (congDoan.getTenCongDoan().equalsIgnoreCase(xuatKho)) {
             var dataKpi = xuatKhoDongGoiRepository.findBySanPham_Id(donHang.getSanPham().getId());
 
-            if(dataKpi != null){
+            if (dataKpi != null) {
                 var kpi = (dataKpi.getKpiXuatKho() * donHang.getSoLuong()) + 1000;
                 return BigDecimal.valueOf(kpi);
             }
@@ -643,8 +618,7 @@ public class CongViecService {
                 ? BigDecimal.valueOf(donHang.getSanPham().getHeSoS())
                 : BigDecimal.ZERO;
 
-
-        var baseKpi =  (T.add(H.multiply(d.add(S)).multiply(r.add(S))));
+        var baseKpi = (T.add(H.multiply(d.add(S)).multiply(r.add(S))));
 
         log.info(
                 "CongDoan={}, T={}, H={}, SL={}, D={}, R={}, S={}, DungSL={}",
@@ -655,40 +629,35 @@ public class CongViecService {
                 d,
                 r,
                 S,
-                congDoan.getDungSL()
-        );
+                congDoan.getDungSL());
 
         log.info("baseKpi={}", baseKpi);
 
-        if(congDoan.getDungSL()){
+        if (congDoan.getDungSL()) {
             return baseKpi.multiply(sl);
         }
         return baseKpi;
     }
 
-
-
     @Transactional(rollbackFor = Exception.class)
-    public Long hoanThanhCV(Long id, String maNV){
+    public Long hoanThanhCV(Long id, String maNV) {
 
         var current = congViecCTRepo.findById(id)
-                .orElseThrow(() ->
-                        new BadReqException("Không tìm thấy công việc"));
-
+                .orElseThrow(() -> new BadReqException("Không tìm thấy công việc"));
 
         // chống spam/double click
-        if(current.getTrangThai() == TrangThai.DA_GIAO){
+        if (current.getTrangThai() == TrangThai.DA_GIAO) {
             log.warn("Cong viec da hoan thanh id={}", id);
             return null;
         }
 
-        setViec(id,null,TrangThai.DA_GIAO,true);
+        setViec(id, null, TrangThai.DA_GIAO, true);
 
         var dhct = donHangCTRepository.findById(current.getDonHangCT().getId()).get();
         dhct.setTrangThai(TrangThai.CHO_NHAN_DON);
         donHangCTRepository.save(dhct);
 
-        var nv = nhanVienRepository.findById(maNV).orElseThrow(()->new BadReqException("khong tim thay nhan vien"));
+        var nv = nhanVienRepository.findById(maNV).orElseThrow(() -> new BadReqException("khong tim thay nhan vien"));
         nv.setTrangThai(TrangThai.CHO_NHAN_DON);
         nhanVienRepository.save(nv);
 
@@ -723,22 +692,23 @@ public class CongViecService {
         dto.setSoLuongConLai(item.getSoLuongConLai());
         dto.setNhanVien(nhanVienDto);
 
-        if (TrangThai.CHO_NHAN_DON.equals(trangThai) || TrangThai.DANG_SAN_XUAT.equals(trangThai) || TrangThai.CHO_XAC_NHAN.equals(trangThai)) {
+        if (TrangThai.CHO_NHAN_DON.equals(trangThai) || TrangThai.DANG_SAN_XUAT.equals(trangThai)
+                || TrangThai.CHO_XAC_NHAN.equals(trangThai)) {
 
-            var listLS = congViecCTRepo.findByDonHangCT_IdAndIdLessThanOrderByIdDesc(item.getDonHangCT().getId(), item.getId());
+            var listLS = congViecCTRepo.findByDonHangCT_IdAndIdLessThanOrderByIdDesc(item.getDonHangCT().getId(),
+                    item.getId());
 
             if (listLS.size() > 0) {
 
                 var foundCV = listLS.get(0);
 
-                if(foundCV.getNhanVien() == null){
+                if (foundCV.getNhanVien() == null) {
                     dto.setNhanVienHT("N/A");
                     dto.setCongDoanHT(foundCV.getCongDoan().getTenCongDoan());
-                }else{
+                } else {
                     dto.setNhanVienHT(foundCV.getNhanVien().getHoTen());
                     dto.setCongDoanHT(foundCV.getCongDoan().getTenCongDoan());
                 }
-
 
             }
         }
@@ -805,7 +775,7 @@ public class CongViecService {
             listCV.stream().forEach(i -> {
                 i.setSoLuong(entity.getSoLuong());
                 i.setSoLuongConLai(entity.getSoLuong());
-                i.setKpi(calculateKpi(i.getCongDoan(),entity));
+                i.setKpi(calculateKpi(i.getCongDoan(), entity));
                 congViecCTRepo.save(i);
             });
         }
@@ -814,11 +784,9 @@ public class CongViecService {
     public Long tinhDiem(DonHangCT found) {
         Long diem = 0L;
 
-
         if (Boolean.TRUE.equals(found.getCapToc())) {
             diem += 10000;
         }
-
 
         if (found.getDonHang().getNgayGiaoHang() != null) {
             LocalDate today = LocalDate.now();
@@ -847,6 +815,5 @@ public class CongViecService {
         }
         return diem;
     }
-
 
 }

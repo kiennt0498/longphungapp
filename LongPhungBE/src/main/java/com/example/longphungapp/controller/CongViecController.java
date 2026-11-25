@@ -49,14 +49,21 @@ public class CongViecController {
 
     @MessageMapping("/nhan")
     public void acceptJob(NhanViecReq req) {
-        Long id = req.getId();
-        String maNV = req.getMaNV();
-        log.info("maNV: {}", maNV);
-        service.setViec(id,maNV, TrangThai.DANG_SAN_XUAT,true);
+        try {
+            Long id = req.getId();
+            String maNV = req.getMaNV();
+            log.info("maNV: {}", maNV);
+            service.setViec(id,maNV, TrangThai.DANG_SAN_XUAT,true);
 
-        webSocketService.reloadJobs();
+            webSocketService.reloadJobs();
 
-        messagingTemplate.convertAndSend("/topic/jobsNhan/" + maNV, service.findByNhanVien_IdAndTrangThai(maNV, TrangThai.DANG_SAN_XUAT));
+            messagingTemplate.convertAndSend("/topic/jobsNhan/" + maNV, service.findByNhanVien_IdAndTrangThai(maNV, TrangThai.DANG_SAN_XUAT));
+        } catch (Exception e) {
+            log.error("Lỗi khi nhận việc: ", e);
+            if (req != null && req.getMaNV() != null) {
+                messagingTemplate.convertAndSend("/topic/jobsError/" + req.getMaNV(), e.getMessage() != null ? e.getMessage() : "Lỗi khi nhận việc");
+            }
+        }
     }
 
     @MessageMapping("/getJobsNhan")
@@ -81,16 +88,23 @@ public class CongViecController {
 
     @MessageMapping("nopcv")
     public void nopcv(@Payload NhanViecReq req) {
-        Long id = req.getId();
-        String maNV = req.getMaNV();
+        try {
+            Long id = req.getId();
+            String maNV = req.getMaNV();
 
-        var idCV = service.hoanThanhCV(id, maNV);
+            var idCV = service.hoanThanhCV(id, maNV);
 
-        dispatchCoordinator.dispatchNextAfterComplete(idCV,maNV);
-        messagingTemplate.convertAndSend("/topic/jobshoanthanhtk/" + maNV, service.findByNhanVien_IdAndTrangThai(maNV, TrangThai.DA_GIAO));
-        getJobsNhan(maNV);
-        getJobsDuyet(maNV);
-        webSocketService.reloadJobs();
+            dispatchCoordinator.dispatchNextAfterComplete(idCV,maNV);
+            messagingTemplate.convertAndSend("/topic/jobshoanthanhtk/" + maNV, service.findByNhanVien_IdAndTrangThai(maNV, TrangThai.DA_GIAO));
+            getJobsNhan(maNV);
+            getJobsDuyet(maNV);
+            webSocketService.reloadJobs();
+        } catch (Exception e) {
+            log.error("Lỗi khi nộp việc: ", e);
+            if (req != null && req.getMaNV() != null) {
+                messagingTemplate.convertAndSend("/topic/jobsError/" + req.getMaNV(), e.getMessage() != null ? e.getMessage() : "Lỗi khi nộp việc");
+            }
+        }
     }
 
     @MessageMapping("/getJobsDuyet")

@@ -9,16 +9,8 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { IoBriefcaseOutline } from "react-icons/io5";
-import { CiClock2, CiInboxIn } from "react-icons/ci";
-import { FiCheckCircle } from "react-icons/fi";
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import axios from "axios";
-import SockJS from "sockjs-client";
-import { Client } from "@stomp/stompjs";
-import { toast } from "react-toastify";
-import { API_FILE, API_SOCKET } from "../../services/constans";
-import { formatDate } from "../../helpers/formatData";
+
+import React, { useEffect, useMemo, useState } from "react";
 import JobCard from "../common/JobCard";
 
 const NhanCV = ({
@@ -28,7 +20,8 @@ const NhanCV = ({
   page,
   total,
   handleChangePage,
-
+  loadingNhanId,
+  showButton = true,
 }) => {
   const { Text } = Typography;
   const WHITE_HOURS = 5;
@@ -104,9 +97,10 @@ console.log("list nhan", listNhan);
             <JobCard
               item={i}
               bgColor={getBackgroundColor(i.soGio, i.capToc)}
-              showButton={false}
+              showButton={showButton}
+              loadingBtn1={Number(loadingNhanId) === Number(i.id)}
               onButtonClick={handleNhanViec}
-              textButton="Nhận đơn hàng"
+              textButton="Nhận việc"
               showButton2={false}
               showButton3={false}
               showTime={true}

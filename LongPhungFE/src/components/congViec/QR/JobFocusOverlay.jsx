@@ -10,6 +10,8 @@ const JobFocusOverlay = ({
   handleNopViec,
   handHoanDon,
   handleNhanViec,
+  loadingNhanId,
+  loadingNopId,
 }) => {
   const maNV = localStorage.getItem("maNV");
 
@@ -92,64 +94,65 @@ const JobFocusOverlay = ({
   // =========================
   // ACTIONS MAP
   // =========================
- const ACTIONS = (jobsData) => ({
-  CHO_NHAN_DON: {
-    textButton: "Nhận việc",
-    onButtonClick: () => {
-      handleNhanViec(jobsData);
-      onClose();
+  const ACTIONS = (jobsData) => ({
+    CHO_NHAN_DON: {
+      textButton: "Nhận việc",
+      loadingBtn1: Number(loadingNhanId) === Number(jobsData.id),
+      onButtonClick: () => {
+        handleNhanViec(jobsData, () => {
+          onClose();
+        });
+      },
+      showButton: true,
+      showButton2: false,
     },
-    showButton: true,
-    showButton2: false,
-  },
 
-  DANG_SAN_XUAT: {
-    textButton: "Đã làm xong",
-    onButtonClick: () => {
-      handleNopViec(jobsData);
-      onClose();
+    DANG_SAN_XUAT: {
+      textButton: "Đã làm xong",
+      loadingBtn1: Number(loadingNopId) === Number(jobsData.id),
+      onButtonClick: () => {
+        handleNopViec(jobsData, () => {
+          onClose();
+        });
+      },
+      showButton: true,
+      showButton2: false,
     },
-    showButton: true,
-    showButton2: false,
-  },
-});
+  });
 
   // =========================
   // CARD PROPS (MEMO OPTIONAL)
   // =========================
 
- 
-  
+  const cardProps = useMemo(() => {
+    const jobsData = data?.data ?? {};
 
- const cardProps = useMemo(() => {
-  const jobsData = data?.data ?? {};
-
-  let props = {
-    item: jobsData,
-    showTime: true,
-    showButton: false,
-    showButton2: false,
-  };
-
-  // Nếu DANG_SAN_XUAT nhưng là việc của người khác
-  if (
-    jobsData.trangThai === "DANG_SAN_XUAT" &&
-    isTakenByOther
-  ) {
-    return props;
-  }
-
-  const action = ACTIONS(jobsData)[jobsData.trangThai];
-
-  if (action) {
-    props = {
-      ...props,
-      ...action,
+    let props = {
+      item: jobsData,
+      showTime: true,
+      showButton: false,
+      showButton2: false,
     };
-  }
 
-  return props;
-}, [data, isTakenByOther]);
+    // Nếu DANG_SAN_XUAT nhưng là việc của người khác
+    if (
+      jobsData.trangThai === "DANG_SAN_XUAT" &&
+      isTakenByOther
+    ) {
+      return props;
+    }
+
+    const action = ACTIONS(jobsData)[jobsData.trangThai];
+
+    if (action) {
+      props = {
+        ...props,
+        ...action,
+      };
+    }
+
+    return props;
+  }, [data, isTakenByOther, loadingNhanId, loadingNopId]);
 
   // =========================
   // RENDER

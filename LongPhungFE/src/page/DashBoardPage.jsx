@@ -1,15 +1,15 @@
-import React, { use, useEffect, useMemo, useState } from "react";
+import React, {  useMemo, useState } from "react";
 import { GrGroup } from "react-icons/gr";
 import { DownOutlined, MenuOutlined, UserOutlined } from "@ant-design/icons";
 import {
   Button,
-  Col,
+
   Drawer,
   Dropdown,
   Grid,
   Layout,
   Menu,
-  Row,
+
   Space,
 } from "antd";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
@@ -18,7 +18,7 @@ import Login from "../components/Login";
 import NhanVienList from "../components/nhanVien/NhanVienList";
 import NhanVienForm from "../components/nhanVien/NhanVienForm";
 
-import { FaBox, FaRegAddressBook, FaWarehouse } from "react-icons/fa6";
+import { FaBox, FaWarehouse } from "react-icons/fa6";
 import SanPhamList from "../components/sanPham/SanPhamList";
 import UseQLCV from "../components/QLCongViec/UseQLCV";
 
@@ -48,21 +48,20 @@ import SanPham from "../components/thongKe/SanPham";
 import PPDonHang from "../components/danhSachDon/PPDonHang";
 
 import ListPhieu from "../components/phieuIn/ListPhieu";
-import { useSelector } from "react-redux";
+
 import TraCuuCC from "../components/traCuu/TraCuuCC";
-import DonHangTable from "../components/donHang/DonHangTable";
-import NhanCV from "../components/congViec/NhanCV";
 import { AiFillContainer } from "react-icons/ai";
 import PhieuCVN from "../components/phieuCVN/PhieuCVN.jsx";
+import ChotDonHangForm from "../components/chotDonHang/ChotDonHangForm.jsx";
 
-const { Header, Sider, Content } = Layout;
+const {  Content } = Layout;
 const DashBoardPage = () => {
   const username = localStorage.getItem("username");
   const boPhan = Number(localStorage.getItem("boPhan"));
   const chucVu = Number(localStorage.getItem("chucVu"));
   const authService = new AuthService();
   const navigate = useNavigate();
-  const [collapsed, setCollapsed] = useState(false);
+
   const { Header } = Layout;
   const { useBreakpoint } = Grid;
 
@@ -146,7 +145,7 @@ const DashBoardPage = () => {
     {
       key: "5",
       icon: <MdReceiptLong />,
-      label: "Chốt đơn",
+      label: "Lên lệnh sản xuẩt",
       onClick: () => navigate("/chot-don"),
     },
     {
@@ -191,18 +190,18 @@ const DashBoardPage = () => {
     //   label: "Phân phối đơn",
     //   onClick: () => navigate("/phanphoi"),
     // },
-    // {
-    //   key: "phieuin",
-    //   icon: <FaWarehouse />,
-    //   label: "Phiếu in",
-    //   onClick: () => navigate("/phieu-in"),
-    // }
+    {
+      key: "chotHang",
+      icon: <FaWarehouse />,
+      label: "Chốt đơn hàng",
+      onClick: () => navigate("/chot-don-hang"),
+    }
   ];
 
   console.log("bộ phận", boPhan);
 
   const allowedLabelsByRole = {
-    8: ["Đơn hàng", "Công việc", "Tra cứu"],
+    8: ["Đơn hàng", "Công việc", "Tra cứu", "Chốt đơn hàng"],
     3: ["Công việc", "Tra cứu"],
     2: ["Công việc", "Tra cứu"],
     4: ["Công việc", "Tra cứu"],
@@ -212,9 +211,10 @@ const DashBoardPage = () => {
       "Quản lý đơn hàng",
       "Phiếu CVN",
       "Đơn hàng",
-      "Chốt đơn",
+      "Lên lệnh sản xuất",
       "Công việc",
       "Tra cứu",
+      "Chốt đơn hàng"
     ],
   };
 
@@ -411,6 +411,15 @@ const DashBoardPage = () => {
                     }
                   />
                 </Route>
+
+                <Route
+                  path="chot-don-hang"
+                  element={
+                    <PrivateRoute>
+                      <ChotDonHangForm />
+                    </PrivateRoute>
+                  }
+                />
 
                 {/* Đơn hàng */}
                 <Route path="donhang">
