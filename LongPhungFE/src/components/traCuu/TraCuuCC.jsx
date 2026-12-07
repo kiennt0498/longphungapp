@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Row, Input, Divider, Col, Card, Spin, Table } from "antd";
+import { Row, Input, Divider, Col, Card, Spin, Table, Button } from "antd";
 import { FaSearch } from "react-icons/fa";
 import ProductionTimeline from "./ProductionTimeline";
 import SockJS from "sockjs-client";
@@ -8,6 +8,7 @@ import { Client } from "@stomp/stompjs";
 import { toast } from "react-toastify";
 import TraCuuService from "../../services/TraCuuService";
 import { useLocation } from "react-router-dom";
+import ModalQR from "../congViec/QR/ModalQR";
 
 const TraCuuCC = () => {
   const stompClient = useRef(null);
@@ -22,6 +23,7 @@ const TraCuuCC = () => {
   const [maDon, setMaDon] = useState(null);
   const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const columns = [
     {
       title: "Mã đơn hàng",
@@ -101,6 +103,12 @@ const TraCuuCC = () => {
     }
   };
 
+  const handleScanQR = (value) => {
+    setMaDon(value);
+    onSearch(value);
+    setIsModalOpen(false);
+  };
+
   const handlSearch = async (value) => {
     if (!value) return;
 
@@ -131,7 +139,7 @@ const TraCuuCC = () => {
     setMaDon(value);
 
     if (!stompClient.current?.connected) {
-      console.warn("Socket chưa connect");
+      toast.warning("Mất kết nối máy chủ vui lòng load lại trang");
       return;
     }
 
@@ -152,13 +160,20 @@ const TraCuuCC = () => {
         Tra cứu công đoạn
       </label>
 
-      <Row>
-        <Input.Search
-          placeholder="Nhập mã đơn hàng..."
-          enterButton={<FaSearch />}
-          onSearch={handlSearch}
-          allowClear
-        />
+      <Row gutter={8}>
+        <Col span={16}>
+          <Input.Search
+            placeholder="Nhập mã đơn hàng..."
+            enterButton={<FaSearch />}
+            onSearch={handlSearch}
+            allowClear
+          />
+        </Col>
+        <Col span={8}>
+          <Button color="primary" variant="outlined" block>
+            QR
+          </Button>
+        </Col>
       </Row>
 
       <Divider />
@@ -185,6 +200,11 @@ const TraCuuCC = () => {
           </Card>
         </Col>
       </Row>
+      <ModalQR
+        isModalOpen={isModalOpen}
+        handleCancel={() => setIsModalOpen(false)}
+        onScan={handleScanQR}
+      />
     </>
   );
 };

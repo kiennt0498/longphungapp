@@ -1,6 +1,5 @@
 package com.example.longphungapp.confi;
 
-
 import com.example.longphungapp.jwt.JwtFilter;
 import com.example.longphungapp.jwt.JwtService;
 import com.example.longphungapp.service.CustomUserDetailsService;
@@ -68,16 +67,15 @@ public class JWTSecurityConfig {
                                 "/api/v1/auth/**",
                                 "/test",
                                 "/error",
+                                "/tra-cuu",
                                 "/favicon.ico",
                                 "/api/v1/file/**",
                                 "/api/v1/sheet/**",
                                 "/api/ws/**",
-                                "/").permitAll()
-                        .anyRequest().authenticated()
-                )
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                );
+                                "/")
+                        .permitAll()
+                        .anyRequest().authenticated())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         http.authenticationProvider(authenticationProvider());
@@ -99,19 +97,20 @@ public class JWTSecurityConfig {
         return source;
     }
 
-//    @Bean
-//    public CorsConfigurationSource corsConfigurationSource() {
-//
-//        CorsConfiguration config = new CorsConfiguration();
-//        config.setAllowedOrigins(corsProperties.getAllowedOrigins());
-//        config.setAllowedMethods(List.of("*"));
-//        config.setAllowedHeaders(List.of("*"));
-//        config.setExposedHeaders(List.of("Set-Cookie"));
-//        config.setAllowCredentials(false);
-//        config.setMaxAge(3600L);
-//
-//        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-//        source.registerCorsConfiguration("/**", config);
-//        return source;
-//    }
+    // @Bean
+    // public CorsConfigurationSource corsConfigurationSource() {
+    //
+    // CorsConfiguration config = new CorsConfiguration();
+    // config.setAllowedOrigins(corsProperties.getAllowedOrigins());
+    // config.setAllowedMethods(List.of("*"));
+    // config.setAllowedHeaders(List.of("*"));
+    // config.setExposedHeaders(List.of("Set-Cookie"));
+    // config.setAllowCredentials(false);
+    // config.setMaxAge(3600L);
+    //
+    // UrlBasedCorsConfigurationSource source = new
+    // UrlBasedCorsConfigurationSource();
+    // source.registerCorsConfiguration("/**", config);
+    // return source;
+    // }
 }

@@ -18,11 +18,9 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-
 @Service
 @RequiredArgsConstructor
 public class NhanVienService {
-
 
     @Autowired
     NhanVienRepository dao;
@@ -36,14 +34,14 @@ public class NhanVienService {
 
     private final LichSuCVRepository lichSuCVRepository;
 
-
     public List<NhanVien> findAll() {
-        return dao.findAll();
+        var data = dao.findAll();
+        return data;
     }
 
     public NhanVienDto findById(String aLong) {
 
-        var found = dao.findById(aLong).orElseThrow(()-> new BadReqException("Không tìm thấy nhân viên"));
+        var found = dao.findById(aLong).orElseThrow(() -> new BadReqException("Không tìm thấy nhân viên"));
         var dto = MapperInterface.MAPPER.toDto(found);
         var tkDto = MapperInterface.MAPPER.toDto(found.getTaiKhoan());
         dto.setTaiKhoan(tkDto);
@@ -53,7 +51,7 @@ public class NhanVienService {
 
     public NhanVien findByTaiKhoan_Sdt(String sdt) {
         var found = dao.findByTaiKhoan_Sdt(sdt);
-        if(found == null){
+        if (found == null) {
             throw new BadReqException("Không tìm thấy nhân viên");
         }
         return found;
@@ -61,14 +59,15 @@ public class NhanVienService {
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(String id) {
-        var entity = dao.findById(id).orElseThrow(()->new BadReqException("Không tìm thấy nhân viên"));
+        var entity = dao.findById(id).orElseThrow(() -> new BadReqException("Không tìm thấy nhân viên"));
         TKDao.delete(entity.getTaiKhoan());
         dao.delete(entity);
     }
+
     @Transactional(rollbackFor = Exception.class)
     public NhanVienDto save(NhanVienDto dto) {
         var found = dao.findByTaiKhoan_Sdt(dto.getTaiKhoan().getSdt());
-        if(found != null ){
+        if (found != null) {
             throw new BadReqException("Nhân viên đã tồn tại");
         }
 
@@ -76,9 +75,7 @@ public class NhanVienService {
 
         entity.setId(generateNextId(entity.getChucVu().getId()));
 
-
-
-        TaiKhoan tk = new TaiKhoan(dto.getTaiKhoan().getSdt(),dto.getTaiKhoan().getSdt());
+        TaiKhoan tk = new TaiKhoan(dto.getTaiKhoan().getSdt(), dto.getTaiKhoan().getSdt());
 
         TKDao.save(tk);
 
@@ -100,23 +97,22 @@ public class NhanVienService {
         // Lấy ID lớn nhất hiện tại dựa trên chức vụ
         String maNV = "";
 
-        if(id == 5 ){
+        if (id == 5) {
             maNV = "NV";
         }
 
-        if(id == 2){
+        if (id == 2) {
             maNV = "QLX";
         }
-        if(id == 3){
+        if (id == 3) {
             maNV = "QLK";
         }
-        if(id == 4){
+        if (id == 4) {
             maNV = "QLBP";
         }
-        if(id ==1){
+        if (id == 1) {
             maNV = "AD";
         }
-
 
         String lastId = dao.findMaxIdByChucVu(maNV); // Tìm ID lớn nhất hiện tại trong DB
 
@@ -134,11 +130,11 @@ public class NhanVienService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public NhanVienDto update(NhanVienDto dto){
-        var found = dao.findById(dto.getId()).orElseThrow(()-> new BadReqException("Không tìm thấy nhân viên"));
+    public NhanVienDto update(NhanVienDto dto) {
+        var found = dao.findById(dto.getId()).orElseThrow(() -> new BadReqException("Không tìm thấy nhân viên"));
 
-        BeanUtils.copyProperties(dto,found);
-       dao.save(found);
+        BeanUtils.copyProperties(dto, found);
+        dao.save(found);
 
         return dto;
     }
@@ -176,33 +172,34 @@ public class NhanVienService {
         return dao.findByBoPhan_Id(id);
     }
 
-    public List<LichSuCV> getLichSu(ResLichSuDto dto){
-        var list =lichSuCVRepository.findByNhanVien_IdAndNgayHoanThanhBetween(dto.getMaNV(),dto.getStart(),dto.getEnd());
+    public List<LichSuCV> getLichSu(ResLichSuDto dto) {
+        var list = lichSuCVRepository.findByNhanVien_IdAndNgayHoanThanhBetween(dto.getMaNV(), dto.getStart(),
+                dto.getEnd());
         var newList = list.reversed();
         return newList;
     }
 
-    public KpiTTNV getKpiTT (String maNV, Integer thang, Integer nam) {
-        return kpiDao.findByNhanVien_IdAndThangAndNam(maNV,thang, nam);
+    public KpiTTNV getKpiTT(String maNV, Integer thang, Integer nam) {
+        return kpiDao.findByNhanVien_IdAndThangAndNam(maNV, thang, nam);
     }
 
-    public List<BoPhan> getBoPhanAll(){
+    public List<BoPhan> getBoPhanAll() {
         return boPhanRepository.findAll();
     }
 
-    public List<ChucVu> getChucVuAll(){
+    public List<ChucVu> getChucVuAll() {
         return chucVuRepository.findAll();
     }
 
-    public List<Xuong> getXuongAll(){
+    public List<Xuong> getXuongAll() {
         return xuongRepository.findAll();
     }
 
-    public List<Khu> getKhuAll(){
+    public List<Khu> getKhuAll() {
         return khuRepository.findAll();
     }
 
-    public List<NhanVien> getNhanVienInPhieu(){
+    public List<NhanVien> getNhanVienInPhieu() {
         var listBP = getBoPhanAll();
         var id = listBP.stream()
                 .filter(i -> i.getTen().equalsIgnoreCase("In phiếu"))
@@ -232,16 +229,14 @@ public class NhanVienService {
                 .stream()
                 .collect(Collectors.toMap(
                         NhanVien::getMaCC,
-                        Function.identity()
-                ));
+                        Function.identity()));
 
         // Query 2: Load KPI của tháng
-        Map<String, KpiTTNV> kpiMap = kpiDao.findByThangAndNam(thang,nam)
+        Map<String, KpiTTNV> kpiMap = kpiDao.findByThangAndNam(thang, nam)
                 .stream()
                 .collect(Collectors.toMap(
                         k -> k.getNhanVien().getMaCC(),
-                        Function.identity()
-                ));
+                        Function.identity()));
 
         List<KpiTTNV> saveList = new ArrayList<>();
 
